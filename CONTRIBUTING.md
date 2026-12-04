@@ -213,9 +213,9 @@ Future<void> play() async {
    ```
 2. **Darwin (iOS + macOS) & Android compile checks** (without full Gradle/Xcode builds):
    ```bash
-   bash .claude/skills/darwin-typecheck/scripts/typecheck.sh
+   bash ~/.claude/skills/darwin-typecheck/scripts/typecheck.sh
    bash darwin/video_player/Tests/run-tests.sh
-   bash .claude/skills/android-typecheck/scripts/typecheck.sh
+   bash ~/.claude/skills/android-typecheck/scripts/typecheck.sh
    ```
 3. **Update documentation**: If you changed APIs, FFI/JNI bindings, or HCPP/platform-view setup, update `README.md`, `AGENTS.md`, and dartdocs.
 4. **Keep changes minimal**: Focus on one issue per PR.

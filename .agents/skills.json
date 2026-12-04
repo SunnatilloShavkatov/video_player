@@ -1,7 +1,17 @@
 {
   "entries": [
     {
-      "path": ".claude/skills"
+      "path": "~/.claude/skills",
+      "include_only": [
+        "android-typecheck",
+        "darwin-typecheck",
+        "dead-code-cleanup",
+        "ffi-jni-bridge",
+        "native-feature",
+        "plugin-maintenance",
+        "release-bump",
+        "swiftpm-only"
+      ]
     }
   ]
 }

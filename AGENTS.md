@@ -41,8 +41,8 @@ Do not search or explore the codebase blindly. Dispatch directly to the componen
    - Never read `CHANGELOG.md`, `INSTRUCTIONS.md`, `API_CLARIFICATION.md`, `pubspec.lock`, or generated files in full. Use `rg -n` for lookups.
 3. **No Builds Without User Consent:**
    - Never run `flutter build`, `flutter run`, `xcodebuild`, or `./gradlew`.
-   - For Swift compile check: `bash .claude/skills/darwin-typecheck/scripts/typecheck.sh`
-   - For Android compile check: `bash .claude/skills/android-typecheck/scripts/typecheck.sh`
+   - For Swift compile check: `bash ~/.claude/skills/darwin-typecheck/scripts/typecheck.sh`
+   - For Android compile check: `bash ~/.claude/skills/android-typecheck/scripts/typecheck.sh`
    - For Dart unit tests: `flutter test -r failures-only [test/<file>_test.dart]`
    - E2E tests: Patrol in `example/patrol_test/` (config: `patrol:` block in `example/pubspec.yaml`; native runners `example/android/app/src/androidTest/.../MainActivityTest.java`, `example/ios/RunnerUITests/RunnerUITests.m`). They build and run the app on a device — the developer runs `patrol test` from `example/`; agents only write them and run `flutter analyze`.
    - Android JVM unit tests live in `android/src/test/kotlin` (pure Kotlin, no `android.*`); CI runs them with Gradle. Recovery/intent rules live in `player/PlaybackIntent.kt` (unit tested). Swift unit tests for `Common/` live in `darwin/video_player/Tests`; run `bash darwin/video_player/Tests/run-tests.sh` (add new pure `Common/` files to that script). CI (`.github/workflows/ci.yml`) also analyzes Dart and compiles the example on iOS/macOS.
@@ -63,7 +63,7 @@ Do not search or explore the codebase blindly. Dispatch directly to the componen
 ---
 
 ## 4. Skills (Progressive Runbooks)
-Detailed step-by-step procedures are offloaded to shared on-demand skills (canonical in `.claude/skills/`, loaded by Antigravity via `.agents/skills.json`):
+Detailed step-by-step procedures are offloaded to global on-demand skills (`~/.claude/skills/`, shared with Antigravity via `~/.agents/skills/` and `.agents/skills.json`):
 - `native-feature`: Cross-layer workflow for new configs, methods, or controls.
 - `ffi-jni-bridge`: Darwin Objective-C FFI (`ffigen`) & Android JNI (`jnigen`) generation and audit.
 - `darwin-typecheck`: `swiftc` compiler check for iOS (15.0+) & macOS (11.0+) without building.

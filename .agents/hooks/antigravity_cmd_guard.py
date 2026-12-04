@@ -55,8 +55,8 @@ def main():
                     "deny",
                     "build/run/clean and native builds are developer-only (AGENTS.md). "
                     "Ask the user instead. For compile checks, use: "
-                    "bash .claude/skills/darwin-typecheck/scripts/typecheck.sh or "
-                    "bash .claude/skills/android-typecheck/scripts/typecheck.sh"
+                    "bash ~/.claude/skills/darwin-typecheck/scripts/typecheck.sh or "
+                    "bash ~/.claude/skills/android-typecheck/scripts/typecheck.sh"
                 )
 
         if re.search(r'\bflutter\s+test\b', seg_clean):

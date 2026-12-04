@@ -67,8 +67,8 @@ The `3.11.0` architecture uses direct native bindings for fullscreen playback (A
 ```bash
 flutter test -r failures-only
 flutter analyze
-bash .claude/skills/darwin-typecheck/scripts/typecheck.sh
-bash .claude/skills/android-typecheck/scripts/typecheck.sh
+bash ~/.claude/skills/darwin-typecheck/scripts/typecheck.sh
+bash ~/.claude/skills/android-typecheck/scripts/typecheck.sh
 ```
 
 ---

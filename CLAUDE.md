@@ -14,7 +14,7 @@ This file only adds Claude Code specifics.
 
 - **Skills (shared with Antigravity via `.agents/skills.json`):** `native-feature`, `ffi-jni-bridge`,
   `darwin-typecheck`, `android-typecheck`, `dead-code-cleanup`, `swiftpm-only`, `plugin-maintenance`,
-  and `release-bump` (see `.claude/skills/`).
+  and `release-bump` (see `~/.claude/skills/`).
 - **No builds without asking:** don't run `flutter build`, `flutter run`, `xcodebuild`
   or Gradle. iOS/macOS are SPM only — CocoaPods is gone; never suggest `pod install` or a Podfile. `flutter test` and the darwin typecheck script are fine.
 - **Hooks** (`.claude/settings.json`): `slow-cmd-guard` blocks builds and raw `flutter test`

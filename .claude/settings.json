@@ -1,10 +1,10 @@
 {
   "permissions": {
     "allow": [
-      "Bash(.claude/skills/darwin-typecheck/scripts/typecheck.sh:*)",
-      "Bash(bash .claude/skills/darwin-typecheck/scripts/typecheck.sh:*)",
-      "Bash(.claude/skills/android-typecheck/scripts/typecheck.sh:*)",
-      "Bash(bash .claude/skills/android-typecheck/scripts/typecheck.sh:*)",
+      "Bash(~/.claude/skills/darwin-typecheck/scripts/typecheck.sh:*)",
+      "Bash(bash ~/.claude/skills/darwin-typecheck/scripts/typecheck.sh:*)",
+      "Bash(~/.claude/skills/android-typecheck/scripts/typecheck.sh:*)",
+      "Bash(bash ~/.claude/skills/android-typecheck/scripts/typecheck.sh:*)",
       "Bash(flutter test -r failures-only:*)",
       "Bash(flutter test --reporter failures-only:*)",
       "Bash(rg:*)",
