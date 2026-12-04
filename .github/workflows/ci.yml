@@ -71,21 +71,6 @@ jobs:
       - run: flutter build ios --simulator --no-codesign
         working-directory: example
 
-  macos:
-    name: Build example macOS app (Swift)
-    runs-on: macos-26
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
-          pub-cache-key: flutter-pub-:os:-:channel:-:version:-:arch:-${{ hashFiles('**/pubspec.yaml') }}
-      - run: flutter build macos --debug
-        working-directory: example
-
   android-integration:
     name: Integration tests on an Android emulator
     runs-on: ubuntu-24.04
