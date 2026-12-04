@@ -155,11 +155,5 @@ public class SubtitleOverlayView: UIView {
             make.bottom.equalToSuperview().offset(-max(SubtitleOverlayView.bottomMargin, offset))
         }
     }
-
-    public func setBottomOffset(_ offset: CGFloat) {
-        label.snp.updateConstraints { make in
-            make.bottom.equalToSuperview().offset(-offset)
-        }
-    }
 }
 #endif

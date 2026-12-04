@@ -343,7 +343,7 @@ final class VideoPlayerViewController {
           }
         case 'finished':
           if (!_isDisposed && _finishedCallback != null) {
-            _finishedCallback!(call.arguments ?? const <String, Object>{});
+            _finishedCallback!((call.arguments as Object?) ?? const <String, Object>{});
           }
         default:
           break;

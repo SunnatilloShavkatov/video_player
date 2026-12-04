@@ -2,7 +2,6 @@ package uz.plugin.video_player.fullscreen
 
 import android.app.PictureInPictureParams
 import android.content.pm.PackageManager
-import android.content.res.Configuration
 import android.os.Build
 import android.os.Handler
 import android.util.Log

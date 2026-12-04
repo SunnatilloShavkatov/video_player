@@ -59,11 +59,7 @@ class _VideoPlayerViewState extends State<VideoPlayerView> {
     }
     unawaited(
       controller
-          .setUrl(
-            url: widget.url,
-            resizeMode: widget.resizeMode,
-            keyRequestHeaders: widget.keyRequestHeaders,
-          )
+          .setUrl(url: widget.url, resizeMode: widget.resizeMode, keyRequestHeaders: widget.keyRequestHeaders)
           .catchError((Object _) {}, test: (e) => e is StateError || e is PlatformException),
     );
   }

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:video_player/src/video_player_view.dart';
+import 'package:video_player/src/embedded/video_player_view.dart';
 
 void main() {
   group('VideoPlayerView Lifecycle Safety', () {

@@ -6,7 +6,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import uz.plugin.video_player.R
-import uz.plugin.video_player.models.PlayerViews
+import uz.plugin.video_player.fullscreen.PlayerViews
 
 /**
  * Keeps the full-screen controls in sync with player state: play/pause icon,

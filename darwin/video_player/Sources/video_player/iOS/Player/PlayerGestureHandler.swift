@@ -98,16 +98,6 @@ final class PlayerGestureHandler: NSObject {
         }
     }
     
-    // MARK: - Public API
-    
-    func setGesturesEnabled(_ enabled: Bool) {
-        enableGesture = enabled
-        swipeGesture?.isEnabled = enabled
-        singleTapGesture?.isEnabled = enabled
-        doubleTapGesture?.isEnabled = enabled
-        pinchGesture?.isEnabled = enabled
-    }
-    
     // MARK: - Gesture Handlers
     
     @objc private func handleSwipePan(_ gesture: UIPanGestureRecognizer) {

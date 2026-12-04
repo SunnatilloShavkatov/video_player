@@ -1,4 +1,4 @@
-package uz.plugin.video_player.models
+package uz.plugin.video_player.fullscreen
 
 import android.widget.ImageView
 import android.widget.LinearLayout

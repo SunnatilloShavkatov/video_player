@@ -18,10 +18,10 @@ Thank you for considering contributing to the video_player plugin! This document
 
 ### Requirements
 
-- **Flutter SDK**: >=3.38.0
-- **Dart**: >=3.10.0 <4.0.0
-- **iOS**: Xcode 15+ for iOS development (macOS required)
-- **Android**: Android Studio with SDK API 26+
+- **Flutter SDK**: >=3.47.0
+- **Dart**: >=3.13.0 <4.0.0
+- **iOS / macOS**: Xcode 15+ (Swift Package Manager only; no CocoaPods / podspec)
+- **Android**: Android Studio with SDK API 26+ (AndroidX Media3)
 
 ### Getting Started
 
@@ -43,7 +43,7 @@ flutter run
 ### Dart Code
 
 - **Follow official Dart style guide**: https://dart.dev/guides/language/effective-dart/style
-- **Use `analysis_lints`**: All code must pass linting with `analysis_lints: ^1.0.5`
+- **Use `analysis_lints`**: All code must pass linting with `analysis_lints: ^1.2.0`
 - **Add dartdoc comments**: All public APIs must have comprehensive documentation
 - **Use explicit types**: Avoid `var` for public API return types
 
@@ -96,6 +96,16 @@ private val updateTask = object : Runnable {
 }
 ```
 
+## Architecture & Native Bindings
+
+- **Full-screen player (`VideoPlayer.instance`)**: Uses **JNI** on Android (`lib/src/platform/video_player_android.dart` → `VideoPlayerApi.kt`, kept through R8 in `android/consumer-rules.pro`) and **Objective-C runtime FFI** on iOS/macOS (`lib/src/platform/video_player_darwin.dart` → `Common/VideoPlayerApi.swift` & `Sources/video_player_c/video_player_api.h`). No fullscreen `MethodChannel` is used.
+- **Embedded player (`VideoPlayerView`)**: Uses platform views (`AndroidView` with optional HCPP `io.flutter.embedding.android.EnableHcpp="true"` in the app manifest, `UiKitView`, `AppKitView`) over a per-view channel (`plugins.video/video_player_view_<id>`).
+- **Regenerating bindings** after editing `VideoPlayerApi.kt` or `video_player_api.h`:
+  ```bash
+  dart run tool/jnigen.dart
+  dart run tool/ffigen.dart
+  ```
+
 ## Lifecycle Safety Rules
 
 ### Critical Requirements
@@ -107,7 +117,7 @@ These rules are **MANDATORY** to prevent crashes and memory leaks:
 3. **Clean up in correct order**:
    - Stop async operations (timers, streams)
    - Remove observers and listeners
-   - Clear method handlers
+   - Clear per-view method handlers (embedded view) and release FFI/JNI callback proxies cleanly
    - Release native resources
    - Set references to null
 
@@ -193,12 +203,22 @@ Future<void> play() async {
 
 ## Pull Request Process
 
-### Before Opening a PR
+### Verification Commands
 
-1. **Run linters**: `flutter analyze` must pass with no errors
-2. **Update documentation**: If you changed APIs, update README and dartdocs
-3. **Test thoroughly**: On both iOS and Android
-4. **Keep changes minimal**: Focus on one issue per PR
+1. **Dart static checks & unit tests**:
+   ```bash
+   flutter analyze
+   cd example && flutter analyze
+   flutter test -r failures-only
+   ```
+2. **Darwin (iOS + macOS) & Android compile checks** (without full Gradle/Xcode builds):
+   ```bash
+   bash .claude/skills/darwin-typecheck/scripts/typecheck.sh
+   bash darwin/video_player/Tests/run-tests.sh
+   bash .claude/skills/android-typecheck/scripts/typecheck.sh
+   ```
+3. **Update documentation**: If you changed APIs, FFI/JNI bindings, or HCPP/platform-view setup, update `README.md`, `AGENTS.md`, and dartdocs.
+4. **Keep changes minimal**: Focus on one issue per PR.
 
 ### PR Checklist
 
@@ -207,12 +227,11 @@ When opening a pull request, ensure:
 - [ ] Code follows style guidelines (Dart, Swift, Kotlin)
 - [ ] No force unwraps in Swift code
 - [ ] Lifecycle safety rules followed (disposal guards, cleanup order)
-- [ ] Memory cleanup implemented correctly
+- [ ] FFI/JNI bindings regenerated if `VideoPlayerApi.kt` or `video_player_api.h` changed
 - [ ] All public APIs have dartdoc comments
-- [ ] Tests pass on iOS and Android
-- [ ] No new memory leaks introduced
-- [ ] Platform symmetry maintained (iOS/Android behavior consistent)
-- [ ] CHANGELOG.md updated if needed
+- [ ] Unit tests and native typechecks pass (iOS, macOS, Android)
+- [ ] Platform symmetry maintained (Android/iOS/macOS behavior consistent; time contract in seconds)
+- [ ] CHANGELOG.md updated under `[Unreleased]` if needed
 - [ ] README.md updated if APIs changed
 
 ### PR Title Format

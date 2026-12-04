@@ -26,16 +26,12 @@ class VideoPlayerViewController: UIViewController, AVPictureInPictureControllerD
     private var originalBrightness: CGFloat?
     private var previousAudioSession: (category: AVAudioSession.Category, mode: AVAudioSession.Mode, options: AVAudioSession.CategoryOptions)?
 
-    ///
-    weak var delegate: VideoPlayerDelegate?
     var onPlaybackFinished: (([Int]) -> Void)?
     var onPlaybackFailed: ((String, String) -> Void)?
     var onDidDismiss: (() -> Void)?
-    private var url: String?
     private var screenProtectorKit: ScreenProtectorKit?
     var qualityLabelText = ""
     var speedLabelText = ""
-    var subtitleDelegate: SubtitleDelegate!
     var playerConfiguration: PlayerConfiguration!
     var availableQualities: [QualityVariant] = []
     var hlsParseTask: URLSessionDataTask?
@@ -120,7 +116,6 @@ class VideoPlayerViewController: UIViewController, AVPictureInPictureControllerD
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        url = playerConfiguration.url
         title = playerConfiguration.title
         view.backgroundColor = .black
 
@@ -322,25 +317,11 @@ class VideoPlayerViewController: UIViewController, AVPictureInPictureControllerD
             }
         } else {
             let orientation = UIDevice.current.orientation
-            var value = UIInterfaceOrientation.landscapeRight.rawValue
-            if orientation == .landscapeLeft || orientation == .landscapeRight {
-                value = UIInterfaceOrientation.portrait.rawValue
-            }
-            if #available(iOS 16.0, *) {
-                guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene else {
-                    return
-                }
-                self.setNeedsUpdateOfSupportedInterfaceOrientations()
-                windowScene.requestGeometryUpdate(
-                    .iOS(
-                        interfaceOrientations: (orientation == .landscapeLeft || orientation == .landscapeRight)
-                            ? .portrait : .landscapeRight)
-                ) { _ in
-                }
-            } else {
-                UIDevice.current.setValue(value, forKey: "orientation")
-                UIViewController.attemptRotationToDeviceOrientation()
-            }
+            let value = (orientation == .landscapeLeft || orientation == .landscapeRight)
+                ? UIInterfaceOrientation.portrait.rawValue
+                : UIInterfaceOrientation.landscapeRight.rawValue
+            UIDevice.current.setValue(value, forKey: "orientation")
+            UIViewController.attemptRotationToDeviceOrientation()
         }
     }
 
@@ -366,16 +347,6 @@ class VideoPlayerViewController: UIViewController, AVPictureInPictureControllerD
             pipController.stopPictureInPicture()
         } else {
             pipController.startPictureInPicture()
-        }
-    }
-
-    override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
-        if keyPath == "pip", let pipController {
-            if pipController.isPictureInPictureActive {
-                playerView.isHiddenPiP(isPiP: true)
-            } else {
-                playerView.isHiddenPiP(isPiP: false)
-            }
         }
     }
 
@@ -432,7 +403,6 @@ class VideoPlayerViewController: UIViewController, AVPictureInPictureControllerD
         guard !hasReportedPlaybackResult else { return }
         hasReportedPlaybackResult = true
         onPlaybackFinished?(payload)
-        delegate?.getDuration(duration: payload)
     }
 
     private func notifyDismissalIfNeeded() {

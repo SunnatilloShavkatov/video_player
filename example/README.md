@@ -1,16 +1,11 @@
 # video_player_example
 
-Demonstrates how to use the video_player plugin.
+Demonstrates the `video_player` plugin across Android (JNI + Media3), iOS (Objective-C FFI + AVPlayer via SwiftPM), and macOS (Objective-C FFI + AVPlayer via SwiftPM).
 
-## Getting Started
+## What It Includes
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- **Full-Screen Player**: Native full-screen playback via direct JNI / Objective-C FFI bindings (`lib/main.dart`)
+- **Embedded Platform View**: Inline `VideoPlayerView` (`AndroidView`, `UiKitView`, `AppKitView`) with a per-view `MethodChannel` (`lib/video_view_page.dart`)
+  - **Android HCPP**: `android/app/src/main/AndroidManifest.xml` enables `io.flutter.embedding.android.EnableHcpp="true"` for Impeller `SurfaceControl` composition
+- **Encrypted HLS (AES-128)**: Token header demo (`keyRequestHeaders`) for key endpoints
+- **Patrol E2E & Stress Tests**: Integration tests in `patrol_test/` and host telemetry script in `tool/patrol_stress_metrics.sh`

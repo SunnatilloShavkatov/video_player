@@ -7,7 +7,7 @@ Improve documentation and developer experience (DX) for the video_player plugin 
 
 ### 1. Dart API Documentation (lib/)
 
-#### `lib/src/video_player.dart`
+#### `lib/src/fullscreen/video_player.dart`
 - **VideoPlayer class**: Added comprehensive dartdoc with:
   - Overview of streaming-only functionality
   - Platform support details (iOS 15.0+, Android API 26+)
@@ -16,7 +16,8 @@ Improve documentation and developer experience (DX) for the video_player plugin 
   
 - **playVideo() method**: Documented:
   - Parameters explanation
-  - Return value meaning (`[position, duration]` in seconds)
+  - Return value meaning (`PlaybackResult`: `PlaybackCompleted` with position/duration in seconds, `PlaybackCancelled`, `PlaybackFailed`)
+  - Transport: direct JNI (`VideoPlayerAndroid`) and Objective-C FFI (`VideoPlayerDarwin`) without fullscreen `MethodChannel`
   - Error conditions and exceptions
   - Platform-specific behavior
   - Complete code example
@@ -37,7 +38,7 @@ Improve documentation and developer experience (DX) for the video_player plugin 
   - Usage examples
   - Important notes (e.g., asset playback limitations)
 
-#### `lib/src/video_player_view.dart`
+#### `lib/src/embedded/video_player_view.dart` & `video_player_view_controller.dart`
 - **ResizeMode enum**: Documented all values:
   - `fit`: Letterboxing/pillarboxing behavior
   - `fill`: Aspect-maintained cropping
@@ -79,9 +80,10 @@ Improve documentation and developer experience (DX) for the video_player plugin 
 - **Screen Protection**: Honest limitations disclosure
 - **Platform Support**: Specific version requirements table
 - **Installation**: Simplified, removed obsolete steps
-- **Usage examples**: 
-  - Full-screen player with result handling
-  - Embedded player with complete widget lifecycle
+- **Usage examples**:
+  - Full-screen player with result handling (`PlaybackResult`)
+  - Embedded player (`VideoPlayerView`) with HCPP (`io.flutter.embedding.android.EnableHcpp`) setup on Android and complete widget lifecycle
+  - FFI / JNI architecture overview (`ffi`, `jni`, `objective_c`)
   - Playback control API with all methods
   - Stream monitoring examples
   - Error handling
@@ -96,9 +98,8 @@ Improve documentation and developer experience (DX) for the video_player plugin 
 ### 3. CHANGELOG.md
 - Updated 2.0.0 entry with accurate description of documentation improvements
 
-### 4. CLAUDE.MD
-- Removed download-related component references
-- Updated Key Components section to reflect streaming-only architecture
+### 4. CLAUDE.md & AGENTS.md
+- Updated component maps and rules for direct FFI / JNI transport, SwiftPM-only Darwin layout, and Android HCPP (`EnableHcpp`)
 
 ## Verification
 
@@ -111,11 +112,13 @@ Improve documentation and developer experience (DX) for the video_player plugin 
 
 ```
 M CHANGELOG.md
-M CLAUDE.MD
+M CLAUDE.md
+M AGENTS.md
 M README.md
 M lib/src/models/player_configuration.dart
-M lib/src/video_player.dart
-M lib/src/video_player_view.dart
+M lib/src/fullscreen/video_player.dart
+M lib/src/embedded/video_player_view.dart
+M lib/src/embedded/video_player_view_controller.dart
 ```
 
 ## Developer Experience Improvements

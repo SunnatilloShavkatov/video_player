@@ -23,8 +23,8 @@ PLIST
 xcrun swiftc -parse-as-library -emit-library -module-name CommonTests \
   -F "$DEV/Library/Frameworks" -I "$DEV/usr/lib" -L "$DEV/usr/lib" -lXCTestSwiftSupport -Xlinker -rpath -Xlinker "$DEV/Library/Frameworks" \
   -Xlinker -rpath -Xlinker "$DEV/usr/lib" \
-  "$SRC/HTTPSURL.swift" "$SRC/SubtitleTrack.swift" "$SRC/PlayerConfiguration.swift" \
-  "$SRC/VGPlayerUtils.swift" "$HERE/CommonTests/CommonTests.swift" \
+  "$SRC/Utils/HTTPSURL.swift" "$SRC/Models/SubtitleTrack.swift" "$SRC/Models/PlayerConfiguration.swift" \
+  "$SRC/Utils/VGPlayerUtils.swift" "$HERE/CommonTests/CommonTests.swift" \
   -o "$BUNDLE/Contents/MacOS/CommonTests"
 
 xcrun xctest "$BUNDLE"

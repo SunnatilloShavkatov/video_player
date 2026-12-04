@@ -127,13 +127,7 @@ final class PlayerController {
         let time = CMTimeMake(value: Int64(newTime * 1000), timescale: 1000)
         seek(to: time)
     }
-    
-    /// Seek to specific position in seconds
-    func seekToPosition(seconds: Double) {
-        let time = CMTimeMake(value: Int64(seconds * 1000), timescale: 1000)
-        seek(to: time)
-    }
-    
+
     /// Seek to specific CMTime
     private func seek(to time: CMTime) {
         guard let player = player else { return }

@@ -1,7 +1,7 @@
 import 'package:video_player/src/models/playback_result.dart';
-import 'package:video_player/src/native_bridge.dart';
+import 'package:video_player/src/platform/native_bridge.dart';
+import 'package:video_player/src/platform/video_player_platform_interface.dart';
 import 'package:video_player/src/utils/log_message.dart';
-import 'package:video_player/src/video_player_platform_interface.dart';
 
 /// [VideoPlayerPlatform] over a [VideoPlayerBridge]: turns what native reports into a [PlaybackResult].
 class NativeVideoPlayer extends VideoPlayerPlatform {

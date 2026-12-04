@@ -1,14 +1,8 @@
-import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:video_player/src/models/playback_result.dart';
-import 'package:video_player/src/native_platform_stub.dart'
-    if (dart.library.ffi) 'package:video_player/src/native_platform.dart';
+import 'package:video_player/src/platform/native_platform_stub.dart'
+    if (dart.library.ffi) 'package:video_player/src/platform/native_platform.dart';
 
-abstract class VideoPlayerPlatform extends PlatformInterface {
-  /// Constructs a VideoPlayerPlatform.
-  new() : super(token: _token);
-
-  static final Object _token = Object();
-
+abstract class VideoPlayerPlatform {
   static VideoPlayerPlatform? _instance;
 
   /// The default instance of [VideoPlayerPlatform] to use.
@@ -17,11 +11,8 @@ abstract class VideoPlayerPlatform extends PlatformInterface {
   /// reports [UnsupportedError] elsewhere (web, Windows, Linux), unless replaced, e.g. by a test.
   static VideoPlayerPlatform get instance => _instance ??= createNativeVideoPlayer();
 
-  /// Platform-specific implementations should set this with their own
-  /// platform-specific class that extends [VideoPlayerPlatform] when
-  /// they register themselves.
+  /// Replaces the active [VideoPlayerPlatform] implementation (for example in tests).
   static set instance(VideoPlayerPlatform instance) {
-    PlatformInterface.verifyToken(instance, _token);
     _instance = instance;
   }
 

@@ -3,8 +3,8 @@ import 'dart:convert';
 
 import 'package:video_player/src/models/playback_result.dart';
 import 'package:video_player/src/models/player_configuration.dart';
+import 'package:video_player/src/platform/video_player_platform_interface.dart';
 import 'package:video_player/src/utils/url_validator.dart';
-import 'package:video_player/src/video_player_platform_interface.dart';
 
 export 'package:video_player/src/models/playback_result.dart';
 export 'package:video_player/src/models/player_configuration.dart';
@@ -18,7 +18,7 @@ export 'package:video_player/src/models/subtitle_track.dart';
 ///
 /// **Platform Support:**
 /// - iOS 15.0+
-/// - macOS 10.15+
+/// - macOS 11.0+
 /// - Android API 26+
 ///
 /// **Supported Video Formats:**

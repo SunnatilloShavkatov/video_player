@@ -8,26 +8,18 @@
 
 import UIKit
 
-protocol SettingDelegate {
-    func settingData(leftIcon: UIImage, title: String,cnfigureLabel: String)
-}
-
 class SettingVC: UIViewController, UIGestureRecognizerDelegate {
-    
-    var movieController = VideoPlayerViewController()
     var delegate: QualityDelegate?
     var speedDelegate: SpeedDelegate?
     var subtitleDelegate: SubtitleDelegate?
     var subtitleSizeDelegate: SubtitleSizeDelegate?
-    var speedTitle: String = "1x"
-    
+
     var settingModel = [SettingModel]()
-    
+
     lazy var tableView: UITableView = {
         let table = UITableView(frame: .zero, style: .grouped)
         table.translatesAutoresizingMaskIntoConstraints = false
         table.tableFooterView = UIView(frame: .zero)
-        table.backgroundColor = UIColor(named: "")
         table.register(SettingCell.self,forCellReuseIdentifier: "cell")
         table.dataSource = self
         table.delegate = self
@@ -49,12 +41,6 @@ class SettingVC: UIViewController, UIGestureRecognizerDelegate {
         return table
     }()
     
-    
-    lazy var topView: UIView = {
-        let view = UIView()
-        view.backgroundColor = .clear
-        return view
-    }()
     
     lazy var contentView: UIView = {
         let view = UIView()
@@ -107,10 +93,6 @@ class SettingVC: UIViewController, UIGestureRecognizerDelegate {
     
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
-    }
-    
-    @objc func cancelTapped() {
-        self.dismiss(animated: true, completion: nil)
     }
 
     private func calculateMenuHeight() -> CGFloat {
@@ -176,9 +158,6 @@ class SettingVC: UIViewController, UIGestureRecognizerDelegate {
     
     @objc func handleTap() {
         dismiss(animated: true, completion: nil)
-    }
-    @objc func tapFunction(sender:UITapGestureRecognizer) {
-        self.dismiss(animated: true, completion: nil)
     }
 }
 

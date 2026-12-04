@@ -26,7 +26,7 @@ implementations. Features include video playback, HLS streaming, speed/quality c
 ### Platform Support
 
 - **iOS**: Full native implementation with AVPlayer and AVKit (iOS 15.0+)
-- **macOS**: Full native implementation with AVPlayer and AVKit (macOS 10.15+)
+- **macOS**: Full native implementation with AVPlayer and AVKit (macOS 11.0+)
 - **Android**: Native Android implementation with ExoPlayer (API 26+)
 - **Flutter integration**: Seamless integration with Flutter widgets
 
@@ -75,11 +75,11 @@ for normal HTTPS playback.
 <true/>
 ```
 
-2. Minimum macOS version is 10.15 (11.0+ recommended): set `MACOSX_DEPLOYMENT_TARGET` on the Runner target.
+2. Minimum macOS version is 11.0: set `MACOSX_DEPLOYMENT_TARGET` on the Runner target.
 
 ### Android Setup
 
-Update minimum SDK version to 26 in `android/app/build.gradle`:
+1. Update minimum SDK version to 26 in `android/app/build.gradle`:
 
 ```gradle
 android {
@@ -89,7 +89,25 @@ android {
 }
 ```
 
-The plugin automatically configures ExoPlayer - no other setup required.
+2. **(Recommended) Enable HCPP (Hybrid Composition++)** for embedded `VideoPlayerView` widgets (`AndroidView` + Media3 `PlayerView` / `SurfaceView`) in your app's `android/app/src/main/AndroidManifest.xml` inside `<application>`:
+
+```xml
+<meta-data
+    android:name="io.flutter.embedding.android.EnableHcpp"
+    android:value="true" />
+```
+
+HCPP uses Flutter's `SurfaceControl` composition pipeline on supported devices (Impeller + Android API 34+) for lower latency and smoother platform view synchronization, falling back to Hybrid Composition on older devices.
+
+The plugin automatically configures AndroidX Media3 (ExoPlayer) — no extra setup is required.
+
+## Architecture Overview
+
+- **Full-screen player (`VideoPlayer`)**:
+  - **Android**: Direct JNI bridge generated with `jnigen` (`lib/src/bindings/video_player_api.g.dart` → Kotlin `VideoPlayerApi` + Media3).
+  - **iOS & macOS**: Direct Objective-C runtime FFI bridge generated with `ffigen` (`lib/src/bindings/video_player_darwin.g.dart` + `Sources/video_player_c/video_player_api.h` → Swift `VideoPlayerApi` + AVPlayer).
+  - **Other platforms (Web / Windows / Linux)**: Conditional import returns `PlaybackFailed` with `UnsupportedError` without loading `dart:ffi`.
+- **Embedded player (`VideoPlayerView`)**: Platform view (`AndroidView`, `UiKitView`, `AppKitView`) with a per-view `MethodChannel` (`plugins.video/video_player_view_<id>`) for playback commands, status events, and position streams.
 
 ## Usage
 
@@ -581,22 +599,32 @@ Navigator.of(context).push(
 ## Requirements
 
 - **iOS**: 15.0+
-- **macOS**: 10.15+
+- **macOS**: 11.0+
 - **Android**: API 26+
 - **Flutter**: 3.47.0+
 - **Dart**: 3.13.0+
 
-## Dependencies.
+## Dependencies
 
-### iOS
+### Dart Bridge Packages
+
+- **ffi**: FFI types and native memory management for Darwin bindings
+- **jni**: Direct JNI interop with Android Kotlin `VideoPlayerApi` (generated via `jnigen`)
+- **objective_c**: Objective-C runtime interop with Swift `VideoPlayerApi` (generated via `ffigen`)
+
+### Android
+
+- **AndroidX Media3 (`media3-exoplayer`, `media3-exoplayer-hls`, `media3-ui`, `media3-datasource-okhttp`)**: Video playback and HLS key requests
+
+### iOS & macOS (Swift Package Manager)
 
 **Third-party Libraries:**
 
-- **SnapKit (~> 4.0)**: Swift Auto Layout DSL
+- **SnapKit (SwiftPM)**: Swift Auto Layout DSL for iOS fullscreen player overlay and settings UI
 
-**Native iOS Frameworks:**
+**Native Apple Frameworks:**
 
-- **UIKit**: For native UI components (UIActivityIndicatorView, etc.)
+- **UIKit** (iOS) / **AppKit** (macOS): Native UI and embedded platform view integration
 - **AVFoundation**: Core video playback engine
 - **AVKit**: Advanced video playback features and Picture-in-Picture
 - **MediaPlayer**: Volume controls and media information

@@ -1,6 +1,6 @@
-import 'package:video_player/src/native_bridge.dart';
-import 'package:video_player/src/native_video_player.dart';
-import 'package:video_player/src/video_player_platform_interface.dart';
+import 'package:video_player/src/platform/native_bridge.dart';
+import 'package:video_player/src/platform/native_video_player.dart';
+import 'package:video_player/src/platform/video_player_platform_interface.dart';
 
 /// A [VideoPlayerBridge] that records its calls and answers with [result] or [failure].
 class FakeVideoPlayerBridge implements VideoPlayerBridge {

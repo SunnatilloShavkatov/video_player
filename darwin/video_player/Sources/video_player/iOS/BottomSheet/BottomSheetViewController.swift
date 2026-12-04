@@ -10,7 +10,7 @@ import Foundation
 import UIKit
 
 enum BottomSheetType{
-    case quality, speed, subtitle, subtitleSize, audio
+    case quality, speed, subtitle, subtitleSize
 }
 
 protocol BottomSheetCellDelegate{
@@ -70,15 +70,6 @@ class BottomSheetViewController: UIViewController, UITableViewDelegate, UITableV
         return cancelBtn
     }()
     
-    lazy var contentStackView: UIStackView = {
-        let spacer = UIView()
-        let stackView = UIStackView(arrangedSubviews: [])
-        stackView.axis = .vertical
-        stackView.distribution = .fillEqually
-        stackView.backgroundColor = Colors.backgroundBottomSheet
-        return stackView
-    }()
-    
     lazy var contentTableView: UITableView = {
         let tableView = UITableView()
         tableView.tintColor = .clear
@@ -122,16 +113,12 @@ class BottomSheetViewController: UIViewController, UITableViewDelegate, UITableV
     }()
     
     // Constants
-    var defaultHeight: CGFloat =  UIScreen.main.bounds.height
-    var dismissibleHeight: CGFloat = 200
-    let maximumContainerHeight: CGFloat = UIScreen.main.bounds.height
-    // keep current new height, initial is default height
-    var currentContainerHeight: CGFloat = 250
-    
+    var defaultHeight: CGFloat = UIScreen.main.bounds.height
+
     // Dynamic container constraint
     var containerViewHeightConstraint: NSLayoutConstraint?
     var containerViewBottomConstraint: NSLayoutConstraint?
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
         if bottomSheetType != .speed {
@@ -139,7 +126,6 @@ class BottomSheetViewController: UIViewController, UITableViewDelegate, UITableV
         } else {
             defaultHeight = 340
         }
-        dismissibleHeight = UIScreen.main.bounds.height
         contentTableView.delegate = self
         contentTableView.dataSource = self
         contentTableView.separatorStyle = UITableViewCell.SeparatorStyle.none
@@ -195,7 +181,6 @@ class BottomSheetViewController: UIViewController, UITableViewDelegate, UITableV
         containerView.addSubview(mainVerticalStack)
         dimmedView.translatesAutoresizingMaskIntoConstraints = false
         containerView.translatesAutoresizingMaskIntoConstraints = false
-        contentStackView.translatesAutoresizingMaskIntoConstraints = false
         labelView.translatesAutoresizingMaskIntoConstraints = false
         
         // Set static constraints
@@ -238,59 +223,7 @@ class BottomSheetViewController: UIViewController, UITableViewDelegate, UITableV
         containerViewHeightConstraint?.isActive = true
         containerViewBottomConstraint?.isActive = true
     }
-    
-    
-    func setupPanGesture() {
-        let panGesture = UIPanGestureRecognizer(target: self, action: #selector(self.handlePanGesture(gesture:)))
-        panGesture.delaysTouchesBegan = false
-        panGesture.delaysTouchesEnded = false
-        view.addGestureRecognizer(panGesture)
-    }
-    
-    // MARK: Pan gesture handler
-    @objc func handlePanGesture(gesture: UIPanGestureRecognizer) {
-        let translation = gesture.translation(in: view)
-        // New height is based on value of dragging plus current container height
-        let newHeight = currentContainerHeight - translation.y
-        
-        // Handle based on gesture state
-        switch gesture.state {
-        case .changed:
-            // This state will occur when user is dragging
-            if newHeight < defaultHeight {
-                // Keep updating the height constraint
-                containerViewHeightConstraint?.constant = newHeight
-                // refresh layout
-                view.layoutIfNeeded()
-            }
-        case .ended:
-            // This happens when user stop drag,
-            // so we will get the last height of container
-            
-            // Condition 1: If new height is below min, dismiss controller
-            if newHeight < dismissibleHeight {
-                self.animateDismissView()
-            }
-            else if newHeight < defaultHeight {
-                // Condition 2: If new height is below default, animate back to default
-                animateContainerHeight(defaultHeight)
-            }
-        default:
-            break
-        }
-    }
-    
-    func animateContainerHeight(_ height: CGFloat) {
-        UIView.animate(withDuration: 0.4) {
-            // Update container height
-            self.containerViewHeightConstraint?.constant = height
-            // Call this to trigger refresh constraint
-            self.view.layoutIfNeeded()
-        }
-        // Save current height
-        currentContainerHeight = height
-    }
-    
+
     // MARK: Present and dismiss animation
     func animatePresentContainer() {
         // update bottom constraint in animation block

@@ -1,3 +1,16 @@
+## [3.11.0] - 2026-12-04
+
+### Changed
+- **macOS:** Minimum deployment target raised from `10.15` to `11.0`.
+- **Dart / Darwin / Android:** Reorganized source folders by responsibility (`lib/src/{platform,fullscreen,embedded,models,utils,bindings}`, `darwin/video_player/Sources/video_player/Common/{Models,Player,Theme,Utils}`, `macOS/{Embedded,FullScreen}`, `iOS/VideoPlayerPlugin+iOS.swift`, `macOS/VideoPlayerPlugin+macOS.swift`, and Android `fullscreen/PlayerViews.kt`).
+- **Dart:** Removed the direct `plugin_platform_interface` dependency (using plain internal `VideoPlayerPlatform`).
+- **Example (Android):** Enabled HCPP (`io.flutter.embedding.android.EnableHcpp="true"`) in `example/android/app/src/main/AndroidManifest.xml` for embedded `AndroidView` + `PlayerView`.
+- **Testing & Tooling:** Added Patrol E2E stress tests (`example/patrol_test/stress_performance_test.dart`) and host telemetry script (`example/tool/patrol_stress_metrics.sh`).
+- **Docs:** Updated documentation and agent guides to reflect JNI (`jnigen`), Objective-C FFI (`ffigen`), SwiftPM-only packaging, and Android HCPP setup.
+
+### Fixed
+- **Darwin / Android:** Removed unused dead code across iOS/macOS Swift views/controllers/extensions and Android PiP/fullscreen helpers.
+
 ## [3.10.1] - 2026-11-26
 
 ### Removed

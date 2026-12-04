@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 // The failure code type is internal; the plugin's own integration test reads it the same way.
-import 'package:video_player/src/native_bridge.dart';
+import 'package:video_player/src/platform/native_bridge.dart';
 import 'package:video_player/video_player.dart';
 import 'package:video_player_example/main.dart';
 

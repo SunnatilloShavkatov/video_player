@@ -5,7 +5,7 @@ let package = Package(
     name: "video_player",
     platforms: [
         .iOS("15.0"),
-        .macOS("10.15")
+        .macOS("11.0")
     ],
     products: [
         .library(name: "video-player", targets: ["video_player"])

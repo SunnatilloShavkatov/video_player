@@ -28,7 +28,6 @@ import uz.plugin.video_player.databinding.ActivityPlayerBinding
 import uz.plugin.video_player.databinding.CustomPlaybackViewBinding
 import uz.plugin.video_player.models.PlaybackState
 import uz.plugin.video_player.models.PlayerConfiguration
-import uz.plugin.video_player.models.PlayerViews
 import uz.plugin.video_player.models.QualityOption
 import uz.plugin.video_player.player.PlaybackRecoveryManager
 import uz.plugin.video_player.player.PlayerController

@@ -5,6 +5,14 @@ build/
 Pods/
 .gradle/
 .swiftpm/
+.idea/
+.vscode/
+.cursor/
+.windsurf/
+.zed/
+.fleet/
+.idx/
+xcuserdata/
 ephemeral/
 GeneratedPluginRegistrant.*
 pubspec.lock

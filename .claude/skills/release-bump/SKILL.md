@@ -1,31 +1,39 @@
 ---
 name: release-bump
-description: Prepare a video_player release — bump the version in all three places and turn the CHANGELOG's Unreleased section into a dated release. Use when the user asks to bump the version, cut a release, or prepare X.Y.Z. Stops before git commit/tag.
+description: >-
+  Prepare a video_player release by synchronizing the version across package, Android, changelog,
+  and agent/maintenance docs, turning Unreleased into a dated release. Use when the user asks to
+  bump the version, cut a release, or prepare X.Y.Z. Stops before git commit, tag, or publish.
 ---
 
 # Release bump
 
-The version lives in three files and they must match (Darwin is SPM only; there is no podspec):
+The package version lives in three canonical build/release files (Darwin is SwiftPM only; there is no `.podspec`) plus versioned docs:
 
-| File                          | Line                                                   |
-|-------------------------------|--------------------------------------------------------|
-| `pubspec.yaml`                | `version: X.Y.Z`                                       |
-| `android/build.gradle.kts`    | `version = "X.Y.Z"`                                    |
-| `CHANGELOG.md`                | `## [X.Y.Z] - YYYY-MM-DD` (replaces `## [Unreleased]`) |
-
-Also update the "Current Version" line in `CLAUDE.md` if present.
+| File | What to update | Required |
+|---|---|---|
+| `pubspec.yaml` | `version: X.Y.Z` | Always |
+| `android/build.gradle.kts` | `version = "X.Y.Z"` | Always |
+| `CHANGELOG.md` | `## [X.Y.Z] - YYYY-MM-DD` (replaces `## [Unreleased]`) | Always |
+| `CLAUDE.md` | `Current Version: X.Y.Z` | Always if present |
+| `MAINTENANCE.md` | `Current Plugin Version` / release history | If present |
+| `RELEASE_READINESS.md` | Release version header / status | If present |
 
 ## Steps
 
-1. Ask for the version if the user didn't give one. Default: patch for fixes, minor for
-   features; if the Unreleased section has a **Breaking** entry, ask how to version it.
-2. Edit the three files. Use today's date.
-3. Check they agree:
+1. Ask for the target version if the user did not provide one (patch for fixes, minor for features; ask on **Breaking** changes).
+2. Edit all matching files above using today's date (`YYYY-MM-DD`). Preserve historical `[X.Y.Z]` changelog entries below the new section.
+3. Verify no stale previous version remains where current version is expected:
    ```bash
-   grep -n "^version" pubspec.yaml android/build.gradle.kts; head -1 CHANGELOG.md
+   grep -n "^version" pubspec.yaml android/build.gradle.kts; head -10 CHANGELOG.md
+   grep -rn "<OLD_VERSION>" --exclude-dir=.git --exclude-dir=build --exclude-dir=.dart_tool --exclude=CHANGELOG.md .
    ```
-4. Run `flutter test`.
-5. **Stop.** Show the diff. The user commits, tags (`vX.Y.Z`) and pushes themselves —
-   never run `git commit`, `git tag`, or `git push`.
-
-Users install from git refs, not pub.dev — never run `flutter pub publish`.
+4. Run fast verification checks (never run raw `flutter test`, `flutter build`, or Gradle without consent):
+   ```bash
+   flutter analyze
+   flutter test -r failures-only
+   bash .claude/skills/darwin-typecheck/scripts/typecheck.sh
+   bash .claude/skills/android-typecheck/scripts/typecheck.sh
+   bash darwin/video_player/Tests/run-tests.sh
+   ```
+5. **Stop.** Summarize the diff and checks. Never run `git commit`, `git tag`, `git push`, or `flutter pub publish` unless explicitly requested.

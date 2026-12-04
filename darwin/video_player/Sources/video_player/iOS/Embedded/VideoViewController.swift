@@ -233,10 +233,6 @@ class VideoViewController: UIViewController {
         player.seek(to: time, toleranceBefore: .zero, toleranceAfter: .zero)
     }
 
-    func setGravity(gravity: AVLayerVideoGravity) {
-        playerLayer?.videoGravity = gravity
-    }
-
     private func sendError(_ message: String) {
         debugPrint("[VideoViewController] Error: \(message)")
         send("playerStatus", "error")

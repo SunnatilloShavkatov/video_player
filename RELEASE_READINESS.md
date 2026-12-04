@@ -1,46 +1,34 @@
 # Release Readiness Summary
 
 **Project:** video_player Flutter Plugin  
-**Version:** 3.0.4  
-**Assessment Date:** 2026-03-16  
+**Version:** 3.11.0  
+**Assessment Date:** 2026-12-04  
 **Status:** ✅ **READY FOR RELEASE PREP**
 
 ---
 
 ## Executive Summary
 
-The `3.0.4` release is a maintenance update focused on Android fullscreen playback UX and release metadata cleanup. The package metadata, changelog, and user-facing documentation are now aligned with the current codebase.
+The `3.11.0` architecture uses direct native bindings for fullscreen playback (Android **JNI** via `jni`/`jnigen` and iOS/macOS **Objective-C runtime FFI** via `objective_c`/`ffigen`), Swift Package Manager distribution on Apple platforms (no CocoaPods / podspec), and per-view `MethodChannel` embedded platform views with Android **HCPP (Hybrid Composition++)** support.
 
 ---
 
-## Release Scope for 3.0.4
+## Architecture & Scope Highlights
 
-### Android
-- Simplified fullscreen reconnect retry flow after temporary network loss.
-- Restored explicit user-driven replay after playback ends.
-- Added clearer user-facing playback retry messaging.
-- Added localized Android retry/no-internet messages for:
-  - English
-  - Uzbek
-  - Russian
-
-### Documentation & Metadata
-- Synced `CHANGELOG.md` with the actual `3.0.4` release scope.
-- Updated `README.md` to reflect current Android reconnect behavior.
-- Corrected `ios/video_player.podspec` metadata:
-  - version
-  - summary/description
-  - homepage
-  - author
-- Removed stale wording about download/offline support from release metadata.
+### Transport & Native Layer
+- **Android Fullscreen (JNI)**: `VideoPlayerAndroid` → `lib/src/bindings/video_player_api.g.dart` → `VideoPlayerApi.kt` + `consumer-rules.pro`, powered by AndroidX Media3 (ExoPlayer) and `FLAG_SECURE`.
+- **iOS / macOS Fullscreen (FFI)**: `VideoPlayerDarwin` → `lib/src/bindings/video_player_darwin.g.dart` → `Sources/video_player_c/video_player_api.h` → `Common/VideoPlayerApi.swift` (SwiftPM only via `darwin/video_player/Package.swift`).
+- **Embedded Player (`VideoPlayerView`)**: `AndroidView` (HCPP-ready via `io.flutter.embedding.android.EnableHcpp="true"`), `UiKitView`, `AppKitView` over `plugins.video/video_player_view_<id>`.
 
 ---
 
 ## Version Consistency Check
 
-- `pubspec.yaml`: `3.0.4` ✅
-- `CHANGELOG.md`: `3.0.4` ✅
-- `ios/video_player.podspec`: `3.0.4` ✅
+- `pubspec.yaml`: `3.11.0` ✅
+- `android/build.gradle.kts`: `3.11.0` ✅
+- `CHANGELOG.md`: `3.11.0` ✅
+- `CLAUDE.md`: `3.11.0` ✅
+- Darwin packaging: Swift Package Manager (`darwin/video_player/Package.swift`, no podspec) ✅
 
 ---
 
@@ -65,21 +53,22 @@ The `3.0.4` release is a maintenance update focused on Android fullscreen playba
 ## Pre-Release Checklist
 
 - [x] `pubspec.yaml` version updated
-- [x] `CHANGELOG.md` updated for `3.0.4`
-- [x] `ios/video_player.podspec` version and metadata updated
-- [x] `README.md` synced with current behavior
-- [x] Android localized strings added for release UX
-- [x] `flutter test` passes
-- [ ] Run `flutter pub publish --dry-run`
-- [ ] Run final manual checks on physical Android and iOS devices
+- [x] `android/build.gradle.kts` version updated
+- [x] `CHANGELOG.md` updated for `3.11.0`
+- [x] `README.md` synced with FFI, JNI, SwiftPM, and HCPP setup
+- [x] `flutter analyze`, `dart format`, and `flutter test -r failures-only` pass
+- [x] `darwin-typecheck`, Darwin `Common` Swift tests, and `android-typecheck` pass
+- [ ] Run final manual / Patrol checks on physical Android and iOS devices
 
 ---
 
 ## Recommended Final Commands
 
 ```bash
-flutter test
-flutter pub publish --dry-run
+flutter test -r failures-only
+flutter analyze
+bash .claude/skills/darwin-typecheck/scripts/typecheck.sh
+bash .claude/skills/android-typecheck/scripts/typecheck.sh
 ```
 
 ---
@@ -140,4 +129,4 @@ The project meets all requirements for:
 
 ---
 
-_Assessment updated: 2026-03-16_
+_Assessment updated: 2026-12-04_

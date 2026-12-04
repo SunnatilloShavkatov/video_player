@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:video_player/src/native_bridge.dart';
-import 'package:video_player/src/video_player_platform_interface.dart';
+import 'package:video_player/src/platform/native_bridge.dart';
+import 'package:video_player/src/platform/video_player_platform_interface.dart';
 import 'package:video_player/video_player.dart';
 
 void main() {

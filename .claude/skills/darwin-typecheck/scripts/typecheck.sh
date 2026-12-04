@@ -38,16 +38,16 @@ typecheck_ios() {
   # shellcheck disable=SC2046
   xcrun swiftc -typecheck -module-name video_player -sdk "$sdk" -target "$target" \
     -I "$OUT" -F "$ENGINE/ios/Flutter.xcframework/ios-arm64_x86_64-simulator" \
-    $(find "$SRC/iOS" "$SRC/Common" -name '*.swift') "$SRC/VideoPlayerPlugin.swift"
+    $(find "$SRC/iOS" "$SRC/Common" -name '*.swift')
   echo "iOS: OK"
 }
 
 typecheck_macos() {
   # shellcheck disable=SC2046
   xcrun swiftc -typecheck -module-name video_player \
-    -sdk "$(xcrun --sdk macosx --show-sdk-path)" -target arm64-apple-macos10.15 \
+    -sdk "$(xcrun --sdk macosx --show-sdk-path)" -target arm64-apple-macos11.0 \
     -F "$ENGINE/darwin-x64/FlutterMacOS.xcframework/macos-arm64_x86_64" \
-    $(find "$SRC/macOS" "$SRC/Common" -name '*.swift') "$SRC/VideoPlayerPlugin.swift"
+    $(find "$SRC/macOS" "$SRC/Common" -name '*.swift')
   echo "macOS: OK"
 }
 

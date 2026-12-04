@@ -79,8 +79,6 @@ extension VideoPlayerViewController {
             UserDefaults.standard.set(percent, forKey: kSubtitleFontSize)
             playerView.setSubtitleFontSizePercent(percent)
             break
-        case .audio:
-            break
         }
     }
 

@@ -1,5 +1,5 @@
 import 'package:video_player/src/models/playback_result.dart';
-import 'package:video_player/src/video_player_platform_interface.dart';
+import 'package:video_player/src/platform/video_player_platform_interface.dart';
 
 /// [VideoPlayerPlatform] for platforms without a native player (web, Windows, Linux, Fuchsia): playback fails with
 /// an [UnsupportedError] and [close] does nothing.

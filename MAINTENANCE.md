@@ -6,36 +6,39 @@ This document outlines the long-term maintenance and support policy for the vide
 
 ### Current Stable Version
 
-- **Version**: 3.0.2
+- **Version**: 3.11.0
 - **Support Status**: ✅ Fully supported
-- **Release Date**: 2026-03-02
+- **Release Date**: 2026-12-04
 
 ### Platform Support
 
 #### Flutter & Dart
 
-- **Flutter**: >= 3.38.0
-- **Dart**: >= 3.10.0 <4.0.0
-- **Support Policy**: We support the latest stable Flutter version and maintain compatibility with the most recent stable release.
+- **Flutter**: >= 3.47.0
+- **Dart**: >= 3.13.0 <4.0.0
+- **Native Transport**:
+  - Fullscreen: JNI (`jni` / `jnigen`) on Android; Objective-C runtime FFI (`objective_c` / `ffigen`) on iOS & macOS
+  - Embedded (`VideoPlayerView`): Per-view `MethodChannel` over platform views (`AndroidView` with HCPP support, `UiKitView`, `AppKitView`)
+- **Support Policy**: We support the latest stable Flutter version and maintain compatibility with the configured CI floor (`3.47.0`).
 
-#### iOS
+#### iOS & macOS
 
-- **Minimum Version**: iOS 15.0+
-- **Tested Versions**: iOS 15.0 - 17.x
-- **Support Policy**: We support iOS versions released within the last 3 years
+- **Minimum Version**: iOS 15.0+, macOS 11.0+
+- **Distribution**: Swift Package Manager only (`darwin/video_player/Package.swift`, `sharedDarwinSource: true`)
+- **Support Policy**: We support Apple OS releases compatible with our minimum deployment targets
 - **Native Frameworks**:
   - AVFoundation
-  - AVKit  
-  - UIKit
+  - AVKit
+  - UIKit (iOS) / AppKit (macOS)
   - MediaPlayer
 
 #### Android
 
 - **Minimum SDK**: API 26 (Android 8.0)
 - **Target SDK**: Latest stable
-- **Tested Versions**: Android 8.0 - 14
 - **Support Policy**: We support Android API levels released within the last 4 years
-- **Video Engine**: ExoPlayer
+- **Video Engine**: AndroidX Media3 (ExoPlayer)
+- **Embedded Platform Views**: Supports **HCPP (Hybrid Composition++)** (`io.flutter.embedding.android.EnableHcpp`) on Impeller / API 34+ with automatic fallback
 
 ## Version Support Timeline
 
@@ -237,7 +240,7 @@ This maintenance policy is reviewed:
 - **Annually**: For major policy changes
 - **As needed**: For critical issues or community feedback
 
-Last updated: 2026-03-02
+Last updated: 2026-12-04
 
 ---
 

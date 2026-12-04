@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:video_player/src/models/playback_result.dart';
-import 'package:video_player/src/unsupported_video_player.dart';
+import 'package:video_player/src/platform/unsupported_video_player.dart';
 
 void main() {
   test('playVideo fails with UnsupportedError', () async {

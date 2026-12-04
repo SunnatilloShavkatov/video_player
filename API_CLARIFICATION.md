@@ -1,5 +1,7 @@
 # Video Player Plugin - Public API Clarification & Hardening
 
+> **Note (3.9.0+ Architecture Update):** Full-screen `playVideo()` and `close()` have since moved off `MethodChannel` onto direct native bindings (`VideoPlayerAndroid` via JNI/`jnigen` and `VideoPlayerDarwin` via Objective-C runtime FFI/`ffigen`, unified under `NativeVideoPlayer`). Embedded `VideoPlayerView` retains its per-view `MethodChannel` (`plugins.video/video_player_view_<id>`) and supports Android HCPP (`io.flutter.embedding.android.EnableHcpp="true"`).
+
 ## Executive Summary
 
 This document identifies critical API contract issues in the Flutter video_player plugin and provides concrete fixes to clarify semantics, improve type safety, and prevent misuse.
@@ -844,7 +846,7 @@ switch (result) {
 - [ ] Create `PlaybackResult` sealed class hierarchy
 - [ ] Update `VideoPlayer.playVideo()` return type and documentation
 - [ ] Update `VideoPlayerPlatform.playVideo()` signature
-- [ ] Update `MethodChannelVideoPlayer.playVideo()` to handle error cases
+- [x] Update `VideoPlayerPlatform` implementations (`VideoPlayerAndroid` via JNI, `VideoPlayerDarwin` via Objective-C FFI, unified by `NativeVideoPlayer`) to return `PlaybackResult`
 - [ ] Add comprehensive dartdoc to `PlayerConfiguration`
 - [ ] Add `assert` to `PlayerConfiguration` constructor
 - [ ] Add factory constructors `PlayerConfiguration.remote()` and `.asset()`

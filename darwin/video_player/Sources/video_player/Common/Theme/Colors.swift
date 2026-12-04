@@ -9,16 +9,11 @@ import Foundation
 import UIKit
 
 struct Colors {
-    static let primary = UIColor(hex: "#00A4FF")
     static let white27 = UIColor(red: 1, green: 1, blue: 1, alpha: 0.27)
     static let background = UIColor(hex: "#000000")
-    static let black03 = UIColor(red: 0, green: 0, blue: 0, alpha: 0.3)
-    static let baseTextColor = UIColor(red: 157/255, green: 157/255, blue: 157/255, alpha: 1.0)
     static let moreColor = UIColor(red: 16/255, green: 14/255, blue: 25/255, alpha: 1.0)
-    static let black = UIColor(red: 0, green: 0, blue: 0, alpha: 1.0)
     static let white = UIColor(hex: "#FFFFFF")
     static let backgroundBottomSheet = UIColor(hex: "#25272D")
-    static let blue = UIColor(hex: "#51A3FE")
 }
 
 extension UIColor {
@@ -49,15 +44,9 @@ extension UIColor {
 import AppKit
 
 struct Colors {
-    static let primary = NSColor(hex: "#00A4FF")
     static let white27 = NSColor(white: 1.0, alpha: 0.27)
     static let background = NSColor(hex: "#000000")
-    static let black03 = NSColor(white: 0.0, alpha: 0.3)
-    static let backgroundColor = NSColor(red: 18/255, green: 18/255, blue: 18/255, alpha: 1.0)
-    static let baseTextColor = NSColor(red: 157/255, green: 157/255, blue: 157/255, alpha: 1.0)
-    static let black = NSColor(white: 0.0, alpha: 1.0)
     static let white = NSColor(hex: "#FFFFFF")
-    static let blue = NSColor(hex: "#51A3FE")
 }
 
 extension NSColor {

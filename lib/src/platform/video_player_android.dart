@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:jni/jni.dart';
 import 'package:video_player/src/bindings/video_player_api.g.dart';
-import 'package:video_player/src/native_bridge.dart';
-import 'package:video_player/src/native_video_player.dart';
+import 'package:video_player/src/platform/native_bridge.dart';
+import 'package:video_player/src/platform/native_video_player.dart';
 
 /// [NativeVideoPlayer] over JNI: Dart calls `VideoPlayerApi` directly, with no method channel. The outcome
 /// arrives through an `$async` listener, so Kotlin never blocks on Dart.
