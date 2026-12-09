@@ -41,7 +41,7 @@ migrate_working_dir/
 .packages
 build/
 # Local Claude Code state (settings.local.json, token-logs/) stays private;
-# project hooks, commands and settings are shared (skills live globally in ~/.claude/skills/).
+# project hooks, commands and settings are shared (skills live in the git-ignored .claude/skills/).
 /.claude/*
 !/.claude/hooks/
 !/.claude/commands/

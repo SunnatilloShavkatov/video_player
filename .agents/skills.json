@@ -1,7 +1,7 @@
 {
   "entries": [
     {
-      "path": "~/.claude/skills",
+      "path": "~/Projects/packages/video_player/.claude/skills",
       "include_only": [
         "android-typecheck",
         "darwin-typecheck",
