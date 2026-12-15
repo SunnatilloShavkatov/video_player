@@ -1,3 +1,8 @@
+## [3.11.1] - 2026-12-15
+
+### Changed
+- **Docs:** README quick start and badges, a note that this package is not the official pub.dev `video_player`, new `llms.txt` guide for AI assistants, internal reports moved to `docs/archive/`.
+
 ## [3.11.0] - 2026-12-04
 
 ### Changed
