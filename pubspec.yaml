@@ -21,7 +21,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  analysis_lints: ^1.2.0
+  analysis_lints: ^1.2.1
   ffigen: ^23.0.0
   jnigen: ^1.1.1
 
