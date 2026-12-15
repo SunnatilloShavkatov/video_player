@@ -1,10 +1,57 @@
 # Video Player
 
-A comprehensive Flutter video player plugin with native Android (ExoPlayer), iOS (AVPlayer), and macOS (AVPlayer) 
-implementations. Features include video playback, HLS streaming, speed/quality controls, embedded views, and screen protection.
+[![CI](https://github.com/SunnatilloShavkatov/video_player/actions/workflows/ci.yml/badge.svg)](https://github.com/SunnatilloShavkatov/video_player/actions/workflows/ci.yml)
+[![license](https://img.shields.io/github/license/SunnatilloShavkatov/video_player)](LICENSE)
 
-> **⚠️ Version 3.0.0 Breaking Changes**: If you're upgrading from v2.x, please see
-> the [Migration Guide](#migration-from-v2x-to-v30) below.
+**Native video player for Flutter with a ready-made full-screen UI.** One call opens a full-screen player
+(HLS, quality and speed pickers, Picture-in-Picture, subtitles, resume position), or put the player inline
+with `VideoPlayerView`. Built on ExoPlayer (Android) and AVPlayer (iOS, macOS), called directly through
+JNI / Objective-C FFI.
+
+| Platform | Minimum version |
+|----------|-----------------|
+| Android  | API 26          |
+| iOS      | 15.0            |
+| macOS    | 11.0            |
+
+Web, Windows and Linux return `PlaybackFailed` with an `UnsupportedError`.
+
+> **Not the official `video_player`.** This package has the same name as Flutter's `video_player` from
+> pub.dev but a different API. It is installed from Git (see [Installation](#installation)); do not use both in
+> one app.
+
+## Quick start
+
+```yaml
+dependencies:
+  video_player:
+    git:
+      url: https://github.com/SunnatilloShavkatov/video_player.git
+      ref: master
+```
+
+```dart
+import 'package:video_player/video_player.dart';
+
+final result = await VideoPlayer.instance.playVideo(
+  playerConfig: PlayerConfiguration.remote(
+    videoUrl: 'https://example.com/video.m3u8', // HTTPS only
+    title: 'Sample Video',
+  ),
+);
+
+switch (result) {
+  case PlaybackCompleted(:final lastPositionSeconds): // save it to resume later
+  case PlaybackCancelled():
+  case PlaybackFailed(:final error):
+}
+```
+
+Then do the [platform setup](#installation) (iOS: Swift Package Manager; Android: minSdk 26).
+
+AI assistants and MCP tools: see [llms.txt](llms.txt). Working on the plugin: [AGENTS.md](AGENTS.md).
+
+> **⚠️ Upgrading from v2.x?** See the [Migration Guide](#migration-from-v2x-to-v30).
 
 ## Features
 
@@ -631,7 +678,7 @@ Navigator.of(context).push(
 
 ## Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
 
 ## License
 

@@ -1,5 +1,7 @@
 # AI Agent Development Guide — Video Player Plugin
 
+Using the plugin in an app? Read [llms.txt](llms.txt). This file is for working on the plugin itself.
+
 ## 1. Project Type & Core Invariants
 Flutter plugin with native iOS (Swift), macOS (Swift), and Android (Kotlin) implementations.
 - **Three-Layer Sync:** All player features span 3 layers:

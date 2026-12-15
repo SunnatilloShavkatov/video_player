@@ -1,0 +1,83 @@
+# video_player (SunnatilloShavkatov)
+
+> Flutter plugin: native full-screen video player (HLS, quality/speed, PiP, subtitles) and an embedded
+> `VideoPlayerView`. Android (Media3 ExoPlayer), iOS and macOS (AVPlayer), via direct JNI / Objective-C FFI.
+
+NOT the official pub.dev `video_player` package: same name, different API. Installed from Git:
+```yaml
+dependencies:
+  video_player:
+    git:
+      url: https://github.com/SunnatilloShavkatov/video_player.git
+      ref: master
+```
+Repo: https://github.com/SunnatilloShavkatov/video_player
+Import: `import 'package:video_player/video_player.dart';`
+Requires: Dart >=3.13, Flutter >=3.47, Android API 26, iOS 15, macOS 11. Web/Windows/Linux: `PlaybackFailed(UnsupportedError)`.
+
+## Setup
+
+- iOS / macOS: Swift Package Manager only (no CocoaPods, no Podfile). Set deployment target iOS 15 / macOS 11.
+  macOS: enable `com.apple.security.network.client` in both entitlements files.
+- Android: `minSdkVersion 26`. Recommended for embedded views: `<meta-data android:name="io.flutter.embedding.android.EnableHcpp" android:value="true"/>` in `<application>`.
+- Remote URLs must be HTTPS (others are rejected).
+
+## Full-screen player
+
+```dart
+final result = await VideoPlayer.instance.playVideo(
+  playerConfig: PlayerConfiguration.remote(
+    videoUrl: 'https://example.com/video.m3u8',
+    title: 'Title',
+    startPositionSeconds: 30,
+    movieShareLink: '',
+    keyRequestHeaders: {'Authorization': 'Bearer $token'}, // optional, HLS AES-128 key requests only
+  ),
+);
+switch (result) {
+  case PlaybackCompleted(:final lastPositionSeconds, :final durationSeconds):
+  case PlaybackCancelled():
+  case PlaybackFailed(:final error, :final stackTrace):
+}
+```
+- Bundled asset: `PlayerConfiguration.asset(assetPath: 'assets/videos/intro.mp4', title: ...)` (declare it in pubspec assets).
+- Factory constructors (`remote`, `asset`) are preferred over the raw `PlayerConfiguration(...)` constructor.
+- Labels: `qualityText`, `speedText`, `autoText`.
+
+## Embedded player
+
+```dart
+VideoPlayerView(
+  url: 'https://example.com/video.m3u8',
+  resizeMode: ResizeMode.fit,            // fit | fill | zoom
+  keyRequestHeaders: {...},              // optional
+  onVideoViewCreated: (controller) {
+    controller.play();
+    controller.positionStream.listen((seconds) {});
+    controller.statusStream.listen((status) {});  // idle, buffering, ready, playing, paused, ended, error
+  },
+)
+```
+Controller (`VideoPlayerViewController`): `play()`, `pause()`, `mute()`, `unmute()`, `seekTo(seconds: 30.0)`,
+`getDuration()`, `setUrl(url:, resizeMode:, keyRequestHeaders:)`, `setAssets(assets:)`, `dispose()` (always call it).
+`setUrl` does not reuse the widget's `keyRequestHeaders`; pass them again.
+
+## Contracts to respect
+
+- All times are seconds: `int` in the full-screen API, `double` in the embedded API. Never milliseconds.
+- Encrypted HLS: keep `videoUrl` free of `?token=`; the headers go only to the AES key request over HTTPS.
+  The token must be valid when playback starts. A rejected key gives `PlaybackFailed` (full-screen) or `PlayerStatus.error` (embedded).
+- Screen protection is managed by the plugin; there is no public toggle.
+- Do not run `pod install` or add a Podfile.
+
+## Troubleshooting
+
+- iOS build cannot find the plugin: Swift Package Manager not enabled.
+- Non-HTTPS URL: rejected; use HTTPS.
+- Embedded view choppy on Android: enable HCPP (see Setup).
+- macOS cannot stream: missing network client entitlement.
+- Conflicts with pub.dev `video_player`: remove one of them.
+
+## Contributing
+
+Read AGENTS.md (three-layer sync Dart / Swift / Kotlin, regenerating JNI and FFI bindings, file size rules).
