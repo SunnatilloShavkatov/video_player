@@ -14,9 +14,9 @@ enum ResizeMode {
   /// cropped if aspect ratios don't match.
   fill('fill'),
 
-  /// Zoom video to fill view while maintaining aspect ratio.
+  /// Stretch video to fill the view, ignoring aspect ratio.
   ///
-  /// Similar to fill, but ensures the entire video area is visible.
+  /// The whole video is visible but may look distorted.
   zoom('zoom');
 
   new(this.value);

@@ -1,5 +1,5 @@
 name: video_player
-version: 3.11.1
+version: 3.11.2
 description: >-
   A comprehensive Flutter video player plugin with native Android (ExoPlayer), iOS (AVPlayer), and macOS (AVPlayer) 
   implementations. Features include HLS streaming, quality selection, speed control, fullscreen 
@@ -21,7 +21,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  analysis_lints: ^1.2.1
+  analysis_lints: ^1.2.2
   ffigen: ^23.0.0
   jnigen: ^1.1.1
 

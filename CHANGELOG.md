@@ -1,3 +1,8 @@
+## [3.11.2] - 2026-12-16
+
+### Fixed
+- **Android:** `ResizeMode.fill` now crops like iOS (`RESIZE_MODE_ZOOM`) instead of stretching; `ResizeMode.zoom` now stretches like iOS (`RESIZE_MODE_FILL`).
+
 ## [3.11.1] - 2026-12-15
 
 ### Changed

@@ -34,8 +34,9 @@ class VideoViewModel(map: Map<*, *>) {
     fun getResizeMode(): Int {
         return when (resizeMode) {
             "fit" -> AspectRatioFrameLayout.RESIZE_MODE_FIT
-            "fill" -> AspectRatioFrameLayout.RESIZE_MODE_FILL
-            "zoom" -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+            // Same as iOS: fill = aspect-fill (crop), zoom = stretch.
+            "fill" -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+            "zoom" -> AspectRatioFrameLayout.RESIZE_MODE_FILL
             else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
         }
     }
