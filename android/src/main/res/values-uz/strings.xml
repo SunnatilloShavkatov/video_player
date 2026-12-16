@@ -2,5 +2,7 @@
 <resources>
     <string name="video_player_error_retry">Videoni ijro etishda xatolik yuz berdi. Qayta urinish uchun play tugmasini bosing.</string>
     <string name="video_player_error_no_internet">Internet mavjud emas. Internetni tekshirib, qayta urinish uchun play tugmasini bosing.</string>
+    <string name="video_player_error_access_denied">Videoni ochib bo\'lmadi. Havola muddati tugagan bo\'lishi mumkin. Qayta urinish uchun play tugmasini bosing.</string>
+    <string name="video_player_error_http">Video serveri javob bermayapti. Birozdan so\'ng qayta urinib ko\'ring yoki play tugmasini bosing.</string>
 </resources>
 

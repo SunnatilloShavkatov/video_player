@@ -3,4 +3,6 @@
     <string name="app_name" translatable="false">Video Player</string>
     <string name="video_player_error_retry">Playback error. Tap play to retry.</string>
     <string name="video_player_error_no_internet">No internet connection. Check your internet and tap play to retry.</string>
+    <string name="video_player_error_access_denied">Unable to access this video. The link may have expired. Tap play to retry.</string>
+    <string name="video_player_error_http">The video server is not responding. Please try again later or tap play to retry.</string>
 </resources>

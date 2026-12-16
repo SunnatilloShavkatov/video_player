@@ -1,6 +1,7 @@
 package uz.plugin.video_player.player
 
 import android.content.Context
+import android.net.Uri
 import androidx.core.net.toUri
 import androidx.media3.common.C
 import androidx.media3.common.Format
@@ -455,7 +456,7 @@ class PlayerController(
      */
     private fun createKeyAuthorizedHlsSource(
         url: String,
-        uri: android.net.Uri,
+        uri: Uri,
         dataSourceFactory: DataSource.Factory,
         subtitleConfigs: List<MediaItem.SubtitleConfiguration>,
         keyRequestHeaders: Map<String, String>,

@@ -459,10 +459,7 @@ class VideoPlayerActivity : AppCompatActivity(), PlayerControllerDelegate {
     }
 
     override fun onPlayerError(error: PlaybackException) {
-        pendingErrorToastMessage = getString(
-            if (recoveryManager.hasConnection()) R.string.video_player_error_retry
-            else R.string.video_player_error_no_internet
-        )
+        pendingErrorToastMessage = playbackErrorMessage(error, recoveryManager.hasConnection())
         Log.e(TAG, "Playback error: ${error.errorCodeName}")
     }
 

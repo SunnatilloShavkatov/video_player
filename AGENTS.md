@@ -54,6 +54,7 @@ Do not search or explore the codebase blindly. Dispatch directly to the componen
    - Wrap platform files in `#if os(iOS)` or `#if os(macOS)`.
    - Never put UIKit/AppKit/Cocoa imports in `Common/`.
 5. **Android Rules:**
+   - **Imports, not fully-qualified names:** write `import uz.plugin.video_player.utils.KeyHeaderSessions` and call `KeyHeaderSessions.put(...)`; never inline `uz.plugin.video_player.utils.KeyHeaderSessions.put(...)` in code.
    - Media3 buffer tuning: `DefaultLoadControl.Builder().setBufferDurationsMs(15000, 30000, 1000, 2000)`.
    - Call `window.setFlags(FLAG_SECURE, ...)` **before** creating `SurfaceView`.
    - **HCPP (Hybrid Composition++):** `VideoPlayerView` uses `AndroidView` + Media3 `PlayerView` (`SurfaceView`); opt in at the app level via `<meta-data android:name="io.flutter.embedding.android.EnableHcpp" android:value="true" />` in `AndroidManifest.xml` (enabled in `example/android/app/src/main/AndroidManifest.xml`).

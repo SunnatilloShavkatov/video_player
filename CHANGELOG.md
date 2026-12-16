@@ -1,3 +1,11 @@
+## [3.11.3] - 2026-12-16
+
+### Fixed
+- **Android:** HLS AES-128 key requests with `keyRequestHeaders` are retried for ~45 s instead of ~3 s, so a key server briefly rejecting a fresh token (e.g. clock skew, HTTP 401) no longer fails playback.
+
+### Changed
+- **Android:** playback error toast now explains what went wrong in plain language (access denied / link may have expired, server not responding, no internet), localized in en/uz/ru.
+
 ## [3.11.2] - 2026-12-16
 
 ### Fixed
