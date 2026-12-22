@@ -38,7 +38,7 @@ kotlin {
 
 dependencies {
     // Media3
-    val media3Version = "1.11.1"
+    val media3Version = "1.11.2"
     implementation("androidx.media3:media3-common:$media3Version")
     implementation("androidx.media3:media3-datasource:$media3Version")
     implementation("androidx.media3:media3-extractor:$media3Version")

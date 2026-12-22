@@ -60,6 +60,7 @@ class VideoPlayerActivity : AppCompatActivity(), PlayerControllerDelegate {
         private const val TAG = "VideoPlayer"
         private const val SEEK_INCREMENT_MS = 10000L
         private const val ORIENTATION_RESTORE_DELAY_MS = 3000L
+        private const val STATE_POSITION_SECONDS = "position_seconds"
 
         @Volatile
         private var currentInstance: WeakReference<VideoPlayerActivity>? = null
@@ -112,6 +113,7 @@ class VideoPlayerActivity : AppCompatActivity(), PlayerControllerDelegate {
     private var shouldResumeOnForeground = false
     private var hasPlaybackEnded = false
     private var pendingErrorToastMessage: String? = null
+    private var startPositionSeconds = 0L
 
     private val controllerOrNull: PlayerController?
         get() = if (::playerController.isInitialized) playerController else null
@@ -142,6 +144,7 @@ class VideoPlayerActivity : AppCompatActivity(), PlayerControllerDelegate {
             finish()
             return
         }
+        startPositionSeconds = savedInstanceState?.getLong(STATE_POSITION_SECONDS) ?: playerConfiguration.lastPosition
         // Critical MTK EglMakeCurrent Crash Fix:
         // FLAG_SECURE and Window properties MUST be set BEFORE setContentView.
         // Doing it after introduces a race condition on SurfaceView's EGL context creation.
@@ -184,6 +187,13 @@ class VideoPlayerActivity : AppCompatActivity(), PlayerControllerDelegate {
 
             override fun onViewDetachedFromWindow(v: View) {}
         })
+    }
+
+    /** A recreated activity (font size, display change, process death) continues from here, not from the launch position. */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        val seconds = controllerOrNull?.getPlayer()?.let { it.currentPosition / 1000 } ?: startPositionSeconds
+        outState.putLong(STATE_POSITION_SECONDS, seconds)
     }
 
     override fun onPause() {
@@ -328,7 +338,7 @@ class VideoPlayerActivity : AppCompatActivity(), PlayerControllerDelegate {
             playerController = PlayerController(this, this)
             playerController.initialize(
                 sourceUrl,
-                playerConfiguration.lastPosition,
+                startPositionSeconds,
                 playerConfiguration.subtitles,
                 playerConfiguration.keyRequestHeaders.orEmpty(),
             )
@@ -438,6 +448,8 @@ class VideoPlayerActivity : AppCompatActivity(), PlayerControllerDelegate {
     }
 
     override fun onPlaybackStateChanged(state: PlaybackState) {
+        // ExoPlayer goes idle right after an error; keep ERROR so the play button retries.
+        if (state == PlaybackState.IDLE && playbackState == PlaybackState.ERROR) return
         playbackState = state
         when (state) {
             PlaybackState.BUFFERING, PlaybackState.PLAYING, PlaybackState.PAUSED -> {
@@ -479,6 +491,8 @@ class VideoPlayerActivity : AppCompatActivity(), PlayerControllerDelegate {
 
     override fun onPlaybackEnded() {
         hasPlaybackEnded = true
+        // Seeking to the end goes from buffering straight to ended, without a ready state.
+        controls.showReady()
         controls.setPlayIcon(isPlaying = false)
         playerView.showController()
     }

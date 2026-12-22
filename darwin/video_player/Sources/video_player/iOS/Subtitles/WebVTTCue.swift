@@ -21,7 +21,10 @@ public struct WebVTTCue: Equatable {
 public class WebVTTParser {
     public static func parse(vttContent: String) -> [WebVTTCue] {
         var cues: [WebVTTCue] = []
-        let lines = vttContent.components(separatedBy: .newlines)
+        // CRLF would otherwise split into an extra empty line, which ends a cue before its text.
+        let lines = vttContent
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .components(separatedBy: .newlines)
         var i = 0
 
         while i < lines.count {
@@ -72,17 +75,9 @@ public class WebVTTParser {
             }
         }
 
-        if candidateIndex >= 0 {
-            var idx = candidateIndex
-            while idx >= 0 && cues[idx].endTime >= time {
-                if cues[idx].startTime <= time && time <= cues[idx].endTime {
-                    return cues[idx]
-                }
-                idx -= 1
-            }
-        }
-
-        return nil
+        // A long earlier cue can outlast later ones, so an expired cue does not end the search.
+        guard candidateIndex >= 0 else { return nil }
+        return cues[...candidateIndex].last { $0.endTime >= time }
     }
 
     private static func parseTimestamp(_ str: String) -> TimeInterval? {

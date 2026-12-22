@@ -22,6 +22,8 @@ final class PlaybackRecoveryManager {
     var onReloadRequired: ((_ positionSeconds: Double) -> Void)?
     /// Whether playback was intended to be running (used to resume after foregrounding).
     var shouldResumePlayback: (() -> Bool)?
+    /// Resumes through the owner, which keeps the selected speed (`AVPlayer.play()` resets it to 1x).
+    var onResume: (() -> Void)?
 
     // MARK: - Initialization
 
@@ -69,7 +71,7 @@ final class PlaybackRecoveryManager {
         player.seek(to: currentTime, toleranceBefore: .zero, toleranceAfter: CMTime(seconds: 1, preferredTimescale: 1)) { [weak self] finished in
             guard let self else { return }
             if finished {
-                self.player?.play()
+                self.resumeIfWanted()
             } else {
                 debugPrint("⚠️ Stall recovery: seek failed, attempting item reload")
                 self.onReloadRequired?(CMTimeGetSeconds(currentTime))
@@ -82,13 +84,18 @@ final class PlaybackRecoveryManager {
     @objc private func appDidBecomeActive() {
         guard let player, let item = player.currentItem else { return }
         if player.timeControlStatus == .waitingToPlayAtSpecifiedRate {
-            player.seek(to: player.currentTime(), toleranceBefore: .zero, toleranceAfter: .zero) { [weak player] _ in
-                player?.play()
+            player.seek(to: player.currentTime(), toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
+                self?.resumeIfWanted()
             }
-        } else if item.status == .readyToPlay, player.timeControlStatus == .paused,
-                  shouldResumePlayback?() == true {
-            player.play()
+        } else if item.status == .readyToPlay, player.timeControlStatus == .paused {
+            resumeIfWanted()
         }
+    }
+
+    /// The user may have paused while a recovery seek was in flight.
+    private func resumeIfWanted() {
+        guard shouldResumePlayback?() == true else { return }
+        onResume?()
     }
 
     deinit {

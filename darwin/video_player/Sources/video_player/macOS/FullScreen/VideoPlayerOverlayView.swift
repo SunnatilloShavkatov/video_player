@@ -34,6 +34,7 @@ class VideoPlayerOverlayView: NSView {
     // State & Observers
     private var timeObserver: Any?
     private var statusObservation: NSKeyValueObservation?
+    private var timeControlObservation: NSKeyValueObservation?
     private var isUserScrubbing = false
     private var totalDuration: Double = 0
     private var currentPlaybackRate: Float = 1.0
@@ -189,6 +190,10 @@ class VideoPlayerOverlayView: NSView {
             }
         }
 
+        timeControlObservation = player.observe(\.timeControlStatus, options: [.new]) { [weak self] _, _ in
+            DispatchQueue.main.async { self?.syncPlaybackState() }
+        }
+
         let interval = CMTime(seconds: 0.5, preferredTimescale: CMTimeScale(NSEC_PER_SEC))
         timeObserver = player.addPeriodicTimeObserver(forInterval: interval, queue: .main) { [weak self] time in
             guard let self = self, !self.isResolved else { return }
@@ -207,13 +212,12 @@ class VideoPlayerOverlayView: NSView {
                 if durSeconds.isFinite && !durSeconds.isNaN && durSeconds > 0 {
                     totalDuration = durSeconds
                     controls.setDuration(durSeconds)
-                    controls.setLoading(false)
                 }
             }
         }
 
-        controls.setCurrentTime(currentSeconds)
         if !isUserScrubbing {
+            controls.setCurrentTime(currentSeconds)
             controls.timeSlider.doubleValue = currentSeconds
         }
     }
@@ -225,13 +229,21 @@ class VideoPlayerOverlayView: NSView {
     }
 
     @objc private func playPauseClicked() {
-        if player.timeControlStatus == .playing {
+        if player.rate != 0 {
             player.pause()
         } else {
-            player.play()
+            player.rate = currentPlaybackRate // play() would reset the speed to 1x
         }
         updatePlayPauseButton()
         controls.scheduleAutoHide()
+    }
+
+    /// Spinner, button and auto-hide follow what AVPlayer is really doing (stalls, live streams).
+    private func syncPlaybackState() {
+        guard !isResolved else { return }
+        controls.setLoading(player.timeControlStatus == .waitingToPlayAtSpecifiedRate)
+        updatePlayPauseButton()
+        if player.timeControlStatus == .playing { controls.scheduleAutoHide() }
     }
 
     private func updatePlayPauseButton() {
@@ -293,7 +305,7 @@ class VideoPlayerOverlayView: NSView {
         controls.showSpeedMenu(title: "Speed: \(playerConfiguration.speedText)", currentRate: currentPlaybackRate) { [weak self] rate in
             guard let self else { return }
             self.currentPlaybackRate = rate
-            self.player.rate = rate
+            if self.player.rate != 0 { self.player.rate = rate } // paused: applied on play
             self.updatePlayPauseButton()
         }
     }
@@ -311,6 +323,8 @@ class VideoPlayerOverlayView: NSView {
     private func removeItemObservers() {
         statusObservation?.invalidate()
         statusObservation = nil
+        timeControlObservation?.invalidate()
+        timeControlObservation = nil
         NotificationCenter.default.removeObserver(self, name: .AVPlayerItemDidPlayToEndTime, object: nil)
         NotificationCenter.default.removeObserver(self, name: .AVPlayerItemFailedToPlayToEndTime, object: nil)
     }

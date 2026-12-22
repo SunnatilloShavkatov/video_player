@@ -84,12 +84,11 @@ public class VideoPlayerPlugin: NSObject, FlutterPlugin, FlutterSceneLifeCycleDe
         registrar.register(videoViewFactory, withId: "plugins.video/video_player_view")
     }
 
-    // Signature must match FlutterSceneLifeCycleDelegate exactly (Bool return, optional
-    // options) or Flutter never calls it. Returns false: we observe, not handle, the connection.
     public func detachFromEngine(for registrar: FlutterPluginRegistrar) {
         VideoPlayerApi.unregister(self)
         activePlaybackSession?.cancel()
         activePlaybackSession = nil
+        activePlayerViewController?.requestClose()
         if let ownViewController = hostViewController, VideoPlayerPlugin.viewController === ownViewController {
             VideoPlayerPlugin.viewController = nil
         }
@@ -110,6 +109,8 @@ public class VideoPlayerPlugin: NSObject, FlutterPlugin, FlutterSceneLifeCycleDe
         activePlayerViewController != nil
     }
 
+    // Signature must match FlutterSceneLifeCycleDelegate exactly (Bool return, optional
+    // options) or Flutter never calls it. Returns false: we observe, not handle, the connection.
     public func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions?) -> Bool {
         updateViewController(from: scene)
         return false

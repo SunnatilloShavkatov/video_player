@@ -115,6 +115,8 @@ class PlayerController(
      */
     fun play() {
         intent.onPlay()
+        // Idle after initialize() means the last load failed: play retries it.
+        if (player?.playbackState == Player.STATE_IDLE) player?.prepare()
         player?.play()
     }
 

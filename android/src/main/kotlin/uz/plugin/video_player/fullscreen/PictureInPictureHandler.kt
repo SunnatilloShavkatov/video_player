@@ -26,6 +26,7 @@ internal class PictureInPictureHandler(
 ) {
     private var dismissCheck: Runnable? = null
     private var wasInPictureInPicture = false
+    private var resizeModeBeforePip: Int? = null
 
     fun enterFromButton() = enter(BUTTON_ASPECT_RATIO)
 
@@ -40,10 +41,13 @@ internal class PictureInPictureHandler(
     fun onModeChanged(isInPictureInPictureMode: Boolean) {
         if (isInPictureInPictureMode) {
             playerView.hideController()
+            resizeModeBeforePip = playerView.resizeMode
             playerView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
             wasInPictureInPicture = true
             return
         }
+        resizeModeBeforePip?.let { playerView.resizeMode = it }
+        resizeModeBeforePip = null
         // Exiting PiP: let the lifecycle settle, then tell "user closed the PiP window"
         // (not visible, not a config change) apart from "returned to the app".
         cancelPending()

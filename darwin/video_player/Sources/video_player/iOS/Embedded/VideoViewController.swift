@@ -43,6 +43,8 @@ class VideoViewController: UIViewController {
     private let disposalQueue = DispatchQueue(label: "com.video.disposal")
     // Set in viewWillDisappear when the video was playing; consumed in viewWillAppear.
     private var resumeOnAppear = false
+    // True between viewWillDisappear and viewWillAppear: playback must not start behind another screen.
+    private var isHiddenByHost = false
     // Set by closeChannel(); main thread only, like every send().
     private var isChannelClosed = false
 
@@ -152,9 +154,12 @@ class VideoViewController: UIViewController {
 
         player.replaceCurrentItem(with: playerItem)
 
-        observer.start()
-
-        player.play()
+        if isHiddenByHost {
+            resumeOnAppear = true // viewWillAppear starts the observer and playback
+        } else {
+            observer.start()
+            player.play()
+        }
         return nil
     }
 
@@ -217,7 +222,14 @@ class VideoViewController: UIViewController {
 
     func play() {
         guard !isDisposed else { return }
-        player.play()
+        if player.currentItem?.status == .failed {
+            // A failed item never plays again: load it anew.
+            playVideo(gravity: playerLayer?.videoGravity ?? gravity)
+        } else if isHiddenByHost {
+            resumeOnAppear = true
+        } else {
+            player.play()
+        }
     }
 
     func mute() {
@@ -242,6 +254,8 @@ class VideoViewController: UIViewController {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        guard !isHiddenByHost else { return }
+        isHiddenByHost = true
         // rate is non-zero while playing or buffering to play
         resumeOnAppear = player.rate != 0
         player.pause()
@@ -253,6 +267,7 @@ class VideoViewController: UIViewController {
     /// The first appearance is a no-op: playVideo already started the observer.
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        isHiddenByHost = false
         guard !isDisposed, player.currentItem != nil else { return }
         if !observer.isObserving {
             observer.start()

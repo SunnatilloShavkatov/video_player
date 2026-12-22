@@ -110,6 +110,8 @@ class SettingCell: UITableViewCell {
         // Layout
         self.backgroundColor = .clear
         
+        // Layout runs many times; build the hierarchy and constraints once.
+        guard containerStack.superview == nil else { return }
         setUp()
         containerStack.snp.makeConstraints { make in
             make.width.equalToSuperview()

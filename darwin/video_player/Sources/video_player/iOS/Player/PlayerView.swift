@@ -175,7 +175,7 @@ class PlayerView: UIView {
     }
 
     func changeConstraints() {
-        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene else { return }
+        guard let windowScene = window?.windowScene ?? UIApplication.shared.connectedScenes.first as? UIWindowScene else { return }
         let isLandscape = windowScene.interfaceOrientation.isLandscape
         if !isLandscape {
             playerLayer.videoGravity = .resizeAspect
@@ -203,6 +203,7 @@ class PlayerView: UIView {
         let item = AVPlayerItem(asset: asset)
         // 0 = automatic: AVPlayer sizes the forward buffer based on network conditions
         item.preferredForwardBufferDuration = 0
+        item.preferredPeakBitRate = player.currentItem?.preferredPeakBitRate ?? 0 // keep the chosen quality
         player.replaceCurrentItem(with: item)
         playerController?.setPlayerItem(item)
         observerManager?.addObservers(for: item)
@@ -212,12 +213,8 @@ class PlayerView: UIView {
     private func reloadCurrentItem(at positionSeconds: Double) {
         guard let url = URL(string: playerConfiguration?.url ?? "") else { return }
         replaceCurrentItem(with: makeAsset(url: url))
-        if positionSeconds > 0 {
-            playerController?.setPendingPlayPosition(positionSeconds)
-            playerController?.pendingPlay = true
-        } else {
-            player.play()
-        }
+        if positionSeconds > 0 { playerController?.setPendingPlayPosition(positionSeconds) }
+        playerController?.pendingPlay = true
     }
 
     private func closePlayer() {
@@ -239,6 +236,7 @@ class PlayerView: UIView {
         manager.shouldResumePlayback = { [weak self] in
             self?.playerController?.playerState == .playing
         }
+        manager.onResume = { [weak self] in self?.playerController?.play() }
         return manager
     }
 

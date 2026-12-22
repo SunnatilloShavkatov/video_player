@@ -79,6 +79,12 @@ final class PlayerUtilsTests: XCTestCase {
         XCTAssertEqual(VGPlayerUtils.getTimeString(from: CMTime(seconds: 3725, preferredTimescale: 1)), "1:02:05")
     }
 
+    func testTimeStringForUnknownTime() {
+        XCTAssertEqual(VGPlayerUtils.getTimeString(from: .indefinite), "00:00")
+        XCTAssertEqual(VGPlayerUtils.getTimeString(from: .positiveInfinity), "00:00")
+        XCTAssertEqual(VGPlayerUtils.getTimeString(from: .invalid), "00:00")
+    }
+
     func testVideoGravityMapping() {
         XCTAssertEqual(videoGravity(s: "fill"), .resizeAspectFill)
         XCTAssertEqual(videoGravity(s: "zoom"), .resize)
@@ -90,5 +96,23 @@ final class PlayerUtilsTests: XCTestCase {
     func testConvertStringToDictionary() {
         XCTAssertEqual(convertStringToDictionary(text: "{\"a\":1}")?["a"] as? Int, 1)
         XCTAssertNil(convertStringToDictionary(text: "not json"))
+    }
+}
+
+final class WebVTTParserTests: XCTestCase {
+    func testParsesCrlfFiles() {
+        let vtt = "WEBVTT\r\n\r\n00:01.000 --> 00:02.500\r\n<b>Hello</b>\r\nworld\r\n\r\n00:03.000 --> 00:04.000\r\nBye\r\n"
+        XCTAssertEqual(WebVTTParser.parse(vttContent: vtt), [
+            WebVTTCue(startTime: 1, endTime: 2.5, text: "Hello\nworld"),
+            WebVTTCue(startTime: 3, endTime: 4, text: "Bye"),
+        ])
+    }
+
+    func testFindsLongCueBehindExpiredOne() {
+        let long = WebVTTCue(startTime: 0, endTime: 10, text: "long")
+        let short = WebVTTCue(startTime: 2, endTime: 3, text: "short")
+        XCTAssertEqual(WebVTTParser.findCue(in: [long, short], at: 2.5), short)
+        XCTAssertEqual(WebVTTParser.findCue(in: [long, short], at: 5), long)
+        XCTAssertNil(WebVTTParser.findCue(in: [long, short], at: 11))
     }
 }

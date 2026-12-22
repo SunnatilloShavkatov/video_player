@@ -108,7 +108,7 @@ final class PlayerController {
         let currentTime = CMTimeGetSeconds(player.currentTime())
         let newTime = currentTime + seconds
         
-        if newTime < (CMTimeGetSeconds(duration) - seconds) {
+        if newTime < CMTimeGetSeconds(duration) {
             let time = CMTimeMake(value: Int64(newTime * 1000), timescale: 1000)
             seek(to: time)
         }
@@ -224,20 +224,22 @@ final class PlayerController {
     func handlePlayerReady() {
         guard let player = player else { return }
         
+        // Consumed here: left set, the next seek while paused would start playback.
+        let shouldPlay = pendingPlay
+        pendingPlay = false
+
         // Apply pending seek if needed
         if pendingPlayPosition > 0 {
             let time = CMTimeMake(
                 value: Int64(pendingPlayPosition * 1000),
                 timescale: 1000
             )
-            player.seek(to: time) { [weak self] finished in
-                guard let self = self, finished else { return }
-                if self.pendingPlay {
-                    self.play()
-                }
+            player.seek(to: time) { [weak self] _ in
+                // Also when interrupted by a newer seek: playback must still start.
+                if shouldPlay { self?.play() }
             }
             pendingPlayPosition = 0
-        } else if pendingPlay {
+        } else if shouldPlay {
             play()
         }
     }

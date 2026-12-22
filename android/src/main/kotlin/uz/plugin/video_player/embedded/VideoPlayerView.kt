@@ -39,6 +39,7 @@ class VideoPlayerView internal constructor(
 
     init {
         methodChannel?.setMethodCallHandler(this)
+        if (hostLifecycle?.currentState?.isAtLeast(Lifecycle.State.STARTED) == false) controller.onHostStopped()
         hostLifecycle?.addObserver(this)
         if (creationParams is Map<*, *>) {
             loadFromCreationParams(VideoViewModel(creationParams))

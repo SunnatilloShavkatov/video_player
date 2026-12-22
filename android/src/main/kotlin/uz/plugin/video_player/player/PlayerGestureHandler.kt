@@ -74,7 +74,7 @@ class PlayerGestureHandler(
                 scaleGestureDetector.onTouchEvent(event)
             } else if (!playerView.isControllerFullyVisible && event.pointerCount == 1) {
                 gestureDetector.onTouchEvent(event)
-                if (event.action == MotionEvent.ACTION_UP) {
+                if (event.action == MotionEvent.ACTION_UP || event.action == MotionEvent.ACTION_CANCEL) {
                     views.layoutBrightness.visibility = View.GONE
                     views.layoutVolume.visibility = View.GONE
                 }
@@ -113,6 +113,16 @@ class PlayerGestureHandler(
     }
 
     // MARK: - GestureDetector
+
+    /** The volume may have changed since the last swipe (hardware keys): start from the current level. */
+    override fun onDown(e: MotionEvent): Boolean {
+        val current = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+        if (current != volume.toInt()) {
+            volume = current.toDouble()
+            views.volumeSeekBar.progress = current
+        }
+        return super.onDown(e)
+    }
 
     override fun onSingleTapUp(e: MotionEvent): Boolean {
         videoTaps.onTapUp(e.x)

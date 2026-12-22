@@ -88,6 +88,16 @@ class PlaybackIntentTest {
     }
 
     @Test
+    fun playingAfterTheEndIsWantedAgain() {
+        val intent = remote()
+        intent.onEnded()
+        intent.onPlaying()
+        assertTrue(intent.wantsPlayback)
+        intent.onNetworkLost()
+        assertTrue(intent.shouldAutoRecover)
+    }
+
+    @Test
     fun retryAppliesRequestedIntentAndClearsRecovery() {
         val intent = remote()
         intent.onNetworkLost()
