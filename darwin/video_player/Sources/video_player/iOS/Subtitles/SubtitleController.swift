@@ -69,6 +69,8 @@ final class SubtitleController {
             }
             let parsedCues = WebVTTParser.parse(vttContent: content)
             DispatchQueue.main.async {
+                // Another track may have been selected since this download finished.
+                guard self.currentTrack == track else { return }
                 self.cues = parsedCues
                 self.startTimeObserver()
                 if let player = self.player {

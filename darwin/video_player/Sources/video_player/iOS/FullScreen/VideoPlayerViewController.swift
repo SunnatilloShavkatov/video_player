@@ -307,17 +307,12 @@ class VideoPlayerViewController: UIViewController, AVPictureInPictureControllerD
     }
 
     func changeOrientation() {
+        guard let windowScene = view.window?.windowScene else { return }
+        let isLandscape = windowScene.interfaceOrientation.isLandscape
         if #available(iOS 16.0, *) {
-            let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene
-            let orientation = windowScene?.interfaceOrientation
-            if orientation == .portrait {
-                windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))
-            } else {
-                windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait))
-            }
+            windowScene.requestGeometryUpdate(.iOS(interfaceOrientations: isLandscape ? .portrait : .landscapeRight))
         } else {
-            let orientation = UIDevice.current.orientation
-            let value = (orientation == .landscapeLeft || orientation == .landscapeRight)
+            let value = isLandscape
                 ? UIInterfaceOrientation.portrait.rawValue
                 : UIInterfaceOrientation.landscapeRight.rawValue
             UIDevice.current.setValue(value, forKey: "orientation")
@@ -382,7 +377,9 @@ class VideoPlayerViewController: UIViewController, AVPictureInPictureControllerD
             return
         }
 
-        dismiss(animated: true) { [weak self] in
+        // Through the presenter: dismiss on self would only close an open sheet and keep the player.
+        let presenter = presentingViewController ?? navigationController?.presentingViewController
+        presenter?.dismiss(animated: true) { [weak self] in
             self?.notifyDismissalIfNeeded()
         }
     }

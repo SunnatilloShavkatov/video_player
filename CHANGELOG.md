@@ -1,3 +1,16 @@
+## [Unreleased]
+
+### Changed
+- **Android:** AndroidX Media3 updated from `1.11.1` to `1.11.2`.
+
+### Fixed
+- **Android:** full-screen playback position survives activity recreation; the error state is no longer hidden by the idle state that follows it; play after a failed load retries it (full-screen and embedded).
+- **Android:** embedded video no longer starts behind another screen; `paused` no longer replaces `buffering`, `ended` or `error`; network recovery uses the state reported by the system callback; resize mode is restored after picture-in-picture.
+- **iOS:** the selected speed and quality survive stall recovery and returning to the foreground; closing the player with a sheet open closes the player, not only the sheet; a seek while paused no longer starts playback.
+- **iOS:** embedded video no longer starts while hidden behind another screen; WebVTT files with CRLF line endings and overlapping cues render; `AVERAGE-BANDWIDTH` is no longer read as `BANDWIDTH`.
+- **macOS:** play/pause keeps the selected speed and choosing a speed while paused no longer starts playback; the spinner and play button follow the real player state; keyboard focus returns to Flutter after the player closes.
+- **iOS / macOS:** embedded player reports `error` when playback fails midway, `paused` no longer replaces `ended` or `error`, and `play()` reloads a failed video.
+
 ## [3.11.3] - 2026-12-16
 
 ### Fixed

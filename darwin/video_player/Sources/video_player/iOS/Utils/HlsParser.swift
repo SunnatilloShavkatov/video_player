@@ -50,7 +50,8 @@ class HlsParser {
         }
 
         let task = session.dataTask(with: masterUrl) { data, response, error in
-            guard let data = data, error == nil else {
+            guard let data = data, error == nil,
+                  let status = (response as? HTTPURLResponse)?.statusCode, (200..<300).contains(status) else {
                 completion([])
                 return
             }
@@ -147,8 +148,8 @@ class HlsParser {
         // Remove the tag prefix
         let attributesString = line.replacingOccurrences(of: "#EXT-X-STREAM-INF:", with: "")
         
-        // Parse BANDWIDTH
-        if let bandwidthRange = attributesString.range(of: "BANDWIDTH=") {
+        // Parse BANDWIDTH (not AVERAGE-BANDWIDTH, which may come first)
+        if let bandwidthRange = attributesString.range(of: "(?<![A-Z-])BANDWIDTH=", options: .regularExpression) {
             let remainingString = String(attributesString[bandwidthRange.upperBound...])
             let bandwidthString: String
             if let commaIndex = remainingString.firstIndex(of: ",") {
@@ -181,7 +182,7 @@ class HlsParser {
             case 1440: return "1440p (2K)"
             case 1080: return "1080p"
             case 720: return "720p"
-            case 480, 540: return "480p"
+            case 480: return "480p"
             case 360: return "360p"
             case 240: return "240p"
             case 144: return "144p"

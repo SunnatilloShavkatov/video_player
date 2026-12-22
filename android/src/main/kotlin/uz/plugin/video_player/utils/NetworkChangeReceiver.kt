@@ -21,21 +21,15 @@ class NetworkChangeReceiver(
     @Volatile
     private var isConnected = hasValidatedConnection()
 
+    // Uses only what the callback delivers: querying ConnectivityManager here races with the change being reported.
+    // onAvailable is always followed by onCapabilitiesChanged (API 26+).
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
-        override fun onAvailable(network: Network) {
-            notifyIfConnectionChanged()
-        }
-
         override fun onCapabilitiesChanged(network: Network, networkCapabilities: NetworkCapabilities) {
-            notifyIfConnectionChanged()
+            notifyIfConnectionChanged(networkCapabilities.isValidated())
         }
 
         override fun onLost(network: Network) {
-            notifyIfConnectionChanged()
-        }
-
-        override fun onUnavailable() {
-            notifyIfConnectionChanged()
+            notifyIfConnectionChanged(false)
         }
     }
 
@@ -69,8 +63,7 @@ class NetworkChangeReceiver(
 
     fun hasConnection(): Boolean = hasValidatedConnection()
 
-    private fun notifyIfConnectionChanged() {
-        val nowConnected = hasValidatedConnection()
+    private fun notifyIfConnectionChanged(nowConnected: Boolean) {
         if (nowConnected == isConnected) {
             return
         }
@@ -88,7 +81,10 @@ class NetworkChangeReceiver(
     private fun hasValidatedConnection(): Boolean {
         val network = connectivityManager.activeNetwork ?: return false
         val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return false
-        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-            capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        return capabilities.isValidated()
     }
+
+    private fun NetworkCapabilities.isValidated(): Boolean =
+        hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
 }

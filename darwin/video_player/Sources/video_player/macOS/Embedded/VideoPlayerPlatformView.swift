@@ -214,7 +214,12 @@ class VideoPlayerPlatformView: NSView {
 
     func play() {
         guard !isDisposed else { return }
-        player.play()
+        if player.currentItem?.status == .failed {
+            // A failed item never plays again: load it anew.
+            _ = playVideo(gravity: gravity)
+        } else {
+            player.play()
+        }
     }
 
     func pause() {

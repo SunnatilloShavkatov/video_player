@@ -24,9 +24,11 @@ final class EmbeddedPlayerObserver: NSObject {
     private let player: AVPlayer
     private var timeObserver: Any?
     private weak var currentPlayerItem: AVPlayerItem?
+    // Main thread only. After "ended"/"error" AVPlayer still reports a pause, which must not replace them.
+    private var hasTerminated = false
 
     // KVO callbacks can arrive off the main thread; the flags are read from both.
-    private let stateQueue = DispatchQueue(label: "uz.plugin.video_player.macos_observer", qos: .userInitiated)
+    private let stateQueue = DispatchQueue(label: "uz.plugin.video_player.embedded_observer", qos: .userInitiated)
     private var _isObservingDuration = false
     private var _isObservingStatus = false
     private var _isObservingTimeControl = false
@@ -108,6 +110,8 @@ final class EmbeddedPlayerObserver: NSObject {
         // Already observing: adding the item observers again would register them twice.
         guard !isInvalidated, !isObservingTimeControl, let item = player.currentItem else { return }
 
+        hasTerminated = false
+
         player.addObserver(
             self,
             forKeyPath: #keyPath(AVPlayer.timeControlStatus),
@@ -136,8 +140,14 @@ final class EmbeddedPlayerObserver: NSObject {
 
         NotificationCenter.default.addObserver(
             self,
-            selector: #selector(playerDidFinishPlaying),
+            selector: #selector(playerDidFinishPlaying(_:)),
             name: .AVPlayerItemDidPlayToEndTime,
+            object: item
+        )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(playerFailedToFinish(_:)),
+            name: .AVPlayerItemFailedToPlayToEndTime,
             object: item
         )
     }
@@ -154,6 +164,7 @@ final class EmbeddedPlayerObserver: NSObject {
         }
 
         NotificationCenter.default.removeObserver(self, name: .AVPlayerItemDidPlayToEndTime, object: nil)
+        NotificationCenter.default.removeObserver(self, name: .AVPlayerItemFailedToPlayToEndTime, object: nil)
 
         if isObservingTimeControl {
             player.removeObserver(self, forKeyPath: #keyPath(AVPlayer.timeControlStatus), context: &EmbeddedPlayerObserver.playerContext)
@@ -216,7 +227,7 @@ final class EmbeddedPlayerObserver: NSObject {
             case .readyToPlay:
                 onStatus?("ready")
             case .failed:
-                onStatus?("error")
+                reportError()
             case .unknown:
                 onStatus?("idle")
             @unknown default:
@@ -240,20 +251,45 @@ final class EmbeddedPlayerObserver: NSObject {
         guard keyPath == #keyPath(AVPlayer.timeControlStatus) else { return }
         switch player.timeControlStatus {
         case .waitingToPlayAtSpecifiedRate:
+            hasTerminated = false
             onStatus?("buffering")
         case .paused:
-            onStatus?("paused")
+            if !hasTerminated { onStatus?("paused") }
         case .playing:
+            hasTerminated = false
             onStatus?("playing")
         @unknown default:
             break
         }
     }
 
-    @objc private func playerDidFinishPlaying() {
-        guard !isInvalidated else { return }
-        onStatus?("ended")
-        onFinished?()
+    // AVFoundation may post these off the main thread; the channel needs main.
+    @objc private func playerDidFinishPlaying(_ notification: Notification) {
+        onMain(for: notification) { observer in
+            observer.hasTerminated = true
+            observer.onStatus?("ended")
+            observer.onFinished?()
+        }
+    }
+
+    @objc private func playerFailedToFinish(_ notification: Notification) {
+        onMain(for: notification) { $0.reportError() }
+    }
+
+    private func onMain(for notification: Notification, _ work: @escaping (EmbeddedPlayerObserver) -> Void) {
+        let item = notification.object as? AVPlayerItem
+        let deliver = { [weak self] in
+            guard let self, !self.isInvalidated, let item, item === self.currentPlayerItem else { return }
+            work(self)
+        }
+        if Thread.isMainThread { deliver() } else { DispatchQueue.main.async(execute: deliver) }
+    }
+
+    /// A failure can arrive both as the item status and as a notification; report it once.
+    private func reportError() {
+        guard !hasTerminated else { return }
+        hasTerminated = true
+        onStatus?("error")
     }
 
     private func setupPositionObserver() {

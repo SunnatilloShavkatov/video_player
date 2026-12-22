@@ -257,7 +257,7 @@ class PlayerConfiguration {
   /// playVideoFromAsset: true,
   /// ```
   ///
-  /// **Note:** Asset playback is currently not implemented. Use HTTPS URLs instead.
+  /// Used only when [playVideoFromAsset] is `true`.
   final String assetPath;
 
   /// Label text for the quality selection button (e.g., "Quality", "Video Quality").
@@ -278,8 +278,7 @@ class PlayerConfiguration {
 
   /// Whether to play video from app assets instead of URL.
   ///
-  /// **Note:** Asset playback is currently not fully implemented.
-  /// For production use, set this to `false` and use HTTPS URLs via [videoUrl].
+  /// Set it to `false` to stream an HTTPS URL from [videoUrl].
   ///
   /// When `true`, the player will attempt to load video from [assetPath].
   /// When `false`, the player loads video from [videoUrl].

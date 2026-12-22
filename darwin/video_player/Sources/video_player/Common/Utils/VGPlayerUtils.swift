@@ -9,6 +9,8 @@ import Foundation
 class VGPlayerUtils: NSObject {
     static public func getTimeString(from time: CMTime) -> String {
         let totalSeconds: Float64 = CMTimeGetSeconds(time)
+        // Int(NaN) and Int(infinity) trap; live and not yet loaded items report them.
+        guard totalSeconds.isFinite, totalSeconds > 0 else { return "00:00" }
         let hours = Int(totalSeconds / 3600)
         let minutes = Int(totalSeconds / 60) % 60
         let seconds = Int(totalSeconds.truncatingRemainder(dividingBy: 60))

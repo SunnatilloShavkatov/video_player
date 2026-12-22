@@ -82,8 +82,12 @@ public class VideoPlayerPlugin: NSObject, FlutterPlugin, VideoPlayerHost {
             self?.activePlayerOverlay = nil
         }
 
-        overlayView.onDidDismiss = { [weak self] in
+        // Give keyboard focus back to Flutter, or its text fields and shortcuts stay dead.
+        let hostWindow = hostView.window
+        let previousResponder = hostWindow?.firstResponder
+        overlayView.onDidDismiss = { [weak self, weak hostWindow, weak previousResponder] in
             self?.activePlayerOverlay = nil
+            hostWindow?.makeFirstResponder(previousResponder)
         }
 
         overlayView.translatesAutoresizingMaskIntoConstraints = false

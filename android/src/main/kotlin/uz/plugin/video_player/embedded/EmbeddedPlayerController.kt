@@ -7,7 +7,6 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
-import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import androidx.core.net.toUri
 import androidx.media3.common.C
@@ -62,15 +61,10 @@ class EmbeddedPlayerController(context: Context, private val listener: Listener)
     private var isReleased = false
 
     // Platform views can be resized without the PlayerView re-measuring; nudge it.
-    private var lastWidth = 0
-    private var lastHeight = 0
-    private val layoutListener = ViewTreeObserver.OnGlobalLayoutListener {
-        if (isReleased) return@OnGlobalLayoutListener
-        if (container.width != lastWidth || container.height != lastHeight) {
-            lastWidth = container.width
-            lastHeight = container.height
-            runCatching { playerView.requestLayout() }
-        }
+    private val layoutListener = View.OnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+        val resized = right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop
+        // Posted: a layout requested during a layout pass is dropped.
+        if (resized && !isReleased) handler.post(playerView::requestLayout)
     }
 
     private val positionTicker = object : Runnable {
@@ -85,7 +79,7 @@ class EmbeddedPlayerController(context: Context, private val listener: Listener)
 
     init {
         player.addListener(this)
-        container.viewTreeObserver.addOnGlobalLayoutListener(layoutListener)
+        container.addOnLayoutChangeListener(layoutListener)
     }
 
     // MARK: - Loading
@@ -117,12 +111,17 @@ class EmbeddedPlayerController(context: Context, private val listener: Listener)
         playerView.resizeMode = resizeMode
         player.setMediaSource(mediaSource)
         player.prepare()
-        player.playWhenReady = true
+        play()
     }
 
     // MARK: - Commands
 
-    fun play() = player.play()
+    fun play() {
+        // Idle with a source means the last load failed: play retries it.
+        if (player.playbackState == Player.STATE_IDLE && player.mediaItemCount > 0) player.prepare()
+        // Never start behind another screen or in the background; onHostStarted does it.
+        if (isHostStopped) resumeOnHostStart = true else player.play()
+    }
 
     fun pause() {
         // A pause from Dart while the host is stopped wins over resuming on start.
@@ -146,10 +145,12 @@ class EmbeddedPlayerController(context: Context, private val listener: Listener)
 
     // Set in onHostStopped when the video was playing; consumed in onHostStarted.
     private var resumeOnHostStart = false
+    private var isHostStopped = false
 
     /** Host screen covered (e.g. by the full-screen player) or app backgrounded. */
     fun onHostStopped() {
-        if (isReleased) return
+        if (isReleased || isHostStopped) return
+        isHostStopped = true
         // playWhenReady covers playing and buffering-to-play
         resumeOnHostStart = player.playWhenReady && player.playbackState != Player.STATE_ENDED
         player.pause()
@@ -157,6 +158,7 @@ class EmbeddedPlayerController(context: Context, private val listener: Listener)
 
     /** Host screen visible again: resume if [onHostStopped] paused a running video. */
     fun onHostStarted() {
+        isHostStopped = false
         if (isReleased || !resumeOnHostStart) return
         resumeOnHostStart = false
         player.play()
@@ -187,6 +189,8 @@ class EmbeddedPlayerController(context: Context, private val listener: Listener)
         val status = when (playbackState) {
             Player.STATE_IDLE -> {
                 stopPositionUpdates()
+                // The idle state that follows a failure must not hide "error".
+                if (player.playerError != null) return
                 "idle"
             }
             Player.STATE_BUFFERING -> "buffering"
@@ -217,7 +221,11 @@ class EmbeddedPlayerController(context: Context, private val listener: Listener)
             stopPositionUpdates()
             reportPosition()
         }
-        listener.onStatus(if (isPlaying) "playing" else "paused")
+        when {
+            isPlaying -> listener.onStatus("playing")
+            // Media3 reports this last: "paused" must not replace "buffering", "ended" or "error".
+            player.playbackState == Player.STATE_READY -> listener.onStatus("paused")
+        }
     }
 
     override fun onPositionDiscontinuity(
@@ -243,7 +251,7 @@ class EmbeddedPlayerController(context: Context, private val listener: Listener)
         stopPositionUpdates()
         handler.removeCallbacksAndMessages(null)
         player.removeListener(this)
-        container.viewTreeObserver.removeOnGlobalLayoutListener(layoutListener)
+        container.removeOnLayoutChangeListener(layoutListener)
         runCatching { player.stop() }
         player.clearVideoSurface()
         playerView.player = null

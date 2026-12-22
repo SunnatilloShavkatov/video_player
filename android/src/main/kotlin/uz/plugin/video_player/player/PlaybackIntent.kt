@@ -50,7 +50,9 @@ internal class PlaybackIntent {
         if (isRemote && wantsPlayback) waitingForNetwork = true
     }
 
+    /** Playing also means wanted: seeking back after the end resumes without an explicit [onPlay]. */
     fun onPlaying() {
+        wantsPlayback = true
         waitingForNetwork = false
     }
 
