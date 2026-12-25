@@ -1,9 +1,10 @@
-## [Unreleased]
+## [3.11.4] - 2026-12-25
 
 ### Changed
 - **Android:** AndroidX Media3 updated from `1.11.1` to `1.11.2`.
 
 ### Fixed
+- **Android:** closing a screen with an embedded `VideoPlayerView` could freeze the app (ANR in `EmbeddedPlayerController.release`) when the system audio service hangs. The main thread now waits at most 0.5 s instead of 2 s for the video surface to detach.
 - **Android:** full-screen playback position survives activity recreation; the error state is no longer hidden by the idle state that follows it; play after a failed load retries it (full-screen and embedded).
 - **Android:** embedded video no longer starts behind another screen; `paused` no longer replaces `buffering`, `ended` or `error`; network recovery uses the state reported by the system callback; resize mode is restored after picture-in-picture.
 - **iOS:** the selected speed and quality survive stall recovery and returning to the foreground; closing the player with a sheet open closes the player, not only the sheet; a seek while paused no longer starts playback.
