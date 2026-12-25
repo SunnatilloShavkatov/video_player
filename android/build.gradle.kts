@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "uz.plugin.video_player"
-version = "3.11.3"
+version = "3.11.4"
 
 android {
     namespace = "uz.plugin.video_player"

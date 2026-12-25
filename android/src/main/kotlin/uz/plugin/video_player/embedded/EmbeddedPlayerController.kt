@@ -41,11 +41,19 @@ class EmbeddedPlayerController(context: Context, private val listener: Listener)
 
     private companion object {
         const val POSITION_INTERVAL_MS = 1000L
+
+        /**
+         * Flutter detaches the surface on the main thread before it disposes the view, and Media3 then waits up
+         * to 2 s for the playback thread. That thread can hang inside the system audio service, so the wait is
+         * capped: leaving a screen must not freeze the UI. A late playback thread finishes the detach by itself.
+         */
+        const val DETACH_SURFACE_TIMEOUT_MS = 500L
     }
 
     private val player = ExoPlayer.Builder(context, createRenderersFactory(context))
         .setAudioAttributes(movieAudioAttributes(), true)
         .setHandleAudioBecomingNoisy(true)
+        .setDetachSurfaceTimeoutMs(DETACH_SURFACE_TIMEOUT_MS)
         .build()
     private val playerView = PlayerView(context).apply {
         layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
