@@ -1,3 +1,8 @@
+## [3.11.5] - 2026-12-26
+
+### Fixed
+- **iOS:** icon buttons no longer rely on the deprecated `imageEdgeInsets`; icons stay centered in the inset area, and the settings sheet close button uses the same button.
+
 ## [3.11.4] - 2026-12-25
 
 ### Changed
