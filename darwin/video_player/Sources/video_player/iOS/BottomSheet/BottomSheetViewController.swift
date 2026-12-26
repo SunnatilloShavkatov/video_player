@@ -56,16 +56,7 @@ class BottomSheetViewController: UIViewController, UITableViewDelegate, UITableV
     }()
     
     lazy var cancelBtn: UIButton = {
-        let cancelBtn = UIButton()
-        if let exitImage = Svg.exit {
-            cancelBtn.setImage(exitImage, for: .normal)
-        }
-        cancelBtn.snp.makeConstraints { make in
-            make.width.equalTo(48)
-            make.height.equalTo(48)
-        }
-        cancelBtn.imageEdgeInsets = UIEdgeInsets(top: 12, left: 12, bottom: 12, right: 12)
-        cancelBtn.imageView?.contentMode = .scaleAspectFit
+        let cancelBtn = IconButton(icon: Svg.exit)
         cancelBtn.addTarget(self, action: #selector(cancelTapped), for: .touchUpInside)
         return cancelBtn
     }()

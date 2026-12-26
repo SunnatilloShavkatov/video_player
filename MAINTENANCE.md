@@ -6,9 +6,9 @@ This document outlines the long-term maintenance and support policy for the vide
 
 ### Current Stable Version
 
-- **Version**: 3.11.4
+- **Version**: 3.11.5
 - **Support Status**: ✅ Fully supported
-- **Release Date**: 2026-12-04
+- **Release Date**: 2026-12-26
 
 ### Platform Support
 

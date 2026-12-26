@@ -11,7 +11,8 @@ import UIKit
 
 @IBDesignable
 class IconButton: UIButton {
-    
+    private var imageInset: CGFloat = 12
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         shared()
@@ -22,7 +23,7 @@ class IconButton: UIButton {
         self.init(frame: .zero)
         setImage(icon, for: .normal)
         if let inset {
-            imageEdgeInsets = UIEdgeInsets(top: inset, left: inset, bottom: inset, right: inset)
+            imageInset = inset
         }
     }
 
@@ -46,7 +47,20 @@ class IconButton: UIButton {
             make.width.equalTo(48)
             make.height.equalTo(48)
         }
-        self.imageEdgeInsets = UIEdgeInsets(top: 12, left: 12, bottom: 12, right: 12)
+    }
+
+    /// Centers the icon inside the inset area: a larger icon shrinks to fit, a smaller one keeps its size.
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard let imageView, let iconSize = currentImage?.size else { return }
+        let area = bounds.insetBy(dx: imageInset, dy: imageInset)
+        let size = CGSize(width: min(iconSize.width, area.width), height: min(iconSize.height, area.height))
+        imageView.frame = CGRect(
+            x: area.midX - size.width / 2,
+            y: area.midY - size.height / 2,
+            width: size.width,
+            height: size.height
+        )
     }
 }
 
